@@ -1,0 +1,73 @@
+# Copyright 2026 ETH Zurich and University of Bologna.
+# Solderpad Hardware License, Version 0.51, see LICENSE for details.
+# SPDX-License-Identifier: SHL-0.51
+
+# The tests of sv2lean, on the pinned Lean toolchain and with Verilator for the differential
+# tests, and its documentation. uv installs sv2lean from its lockfile, with Python 3.12
+# (SV2LEAN_PYTHON in sv2lean.mk).
+
+name: ci
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      # The differential tests simulate with Verilator (5.x, for --binary).
+      - name: Install Verilator
+        run: sudo apt-get update && sudo apt-get install -y verilator
+      - name: Install elan
+        run: |
+          set -euo pipefail
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+            | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      # The toolchain changes only with lean-toolchain, so an edit of the Lean sources does
+      # not save another copy of it.
+      - name: Cache the Lean toolchain
+        uses: actions/cache@v4
+        with:
+          path: ~/.elan/toolchains
+          key: lean-toolchain-${{ hashFiles('lean/lean-toolchain') }}
+      - name: Cache the Lean packages
+        uses: actions/cache@v4
+        with:
+          path: lean/.lake
+          key: lean-lake-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json', 'lean/**/*.lean') }}
+          restore-keys: lean-lake-
+      - name: Build SVCore and ASIClib
+        run: make sv2lean_lean
+      - name: Run the tests
+        run: make sv2lean_test
+
+  docs:
+    name: Docs
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      # Strict: a broken link or reference in the docstrings fails the build.
+      - name: Build the docs
+        run: make sv2lean_docs

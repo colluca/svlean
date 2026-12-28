@@ -21,8 +21,16 @@ from sv2lean.slang_source import Reader, Sources
 
 HERE = Path(__file__).resolve().parent
 SV2LEAN = HERE.parent
-REPO = SV2LEAN.parents[1]
 LEAN = SV2LEAN / 'lean'
+
+# The sources of the fixture IPs, RTL and spec.
+FIXTURES = HERE / 'fixtures'
+GRAY = [FIXTURES / 'cc_binary_to_gray' / f
+        for f in ('rtl/cc_binary_to_gray.sv', 'spec/cc_binary_to_gray_spec.sv')]
+LZC = [FIXTURES / 'cc_lzc' / f
+       for f in ('rtl/cc_pkg.sv', 'rtl/cc_lzc.sv', 'spec/cc_lzc_spec.sv')]
+COUNTER = [FIXTURES / 'counter' / f
+           for f in ('rtl/fixture_counter.sv', 'spec/fixture_counter_spec.sv')]
 
 
 def lake():
@@ -31,7 +39,7 @@ def lake():
 
 
 needs_lake = pytest.mark.skipif(lake() is None or not (LEAN / '.lake' / 'build').is_dir(),
-                                reason='needs lake and a built formal/sv2lean/lean package')
+                                reason='needs lake and a built lean/ package')
 
 
 def write_sources(tmp_path, sources):
@@ -44,12 +52,10 @@ def write_sources(tmp_path, sources):
 
 
 def translate(tmp_path, sources, tops, specs=(), files=(), out=None):
-    """Translate the SV texts `sources` ({file name: text}) and `files`, which may include the
-    headers of the repository; returns (translator, manifest, output directory)."""
+    """Translate the SV texts `sources` ({file name: text}) and `files`; returns
+    (translator, manifest, output directory)."""
     paths = write_sources(tmp_path, sources) + [Path(f) for f in files]
-    flist = tmp_path / 'include.f'
-    flist.write_text('+incdir+{}\n'.format(REPO / 'include'))
-    src = Sources(flist=flist, files=paths, defines=['SYNTHESIS'], base=REPO)
+    src = Sources(files=paths, defines=['SYNTHESIS'], base=SV2LEAN)
     tr = Translator(Reader(src))
     spec_path = tmp_path / 'objectives.json'
     spec_path.write_text(json.dumps(list(specs)))

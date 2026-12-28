@@ -25,8 +25,8 @@ from pathlib import Path
 from mkdocs.structure.files import File, InclusionLevel
 
 # The link to the repository's files on GitHub.
-_REPO = "https://github.com/pulp-platform/common_cells"
-_BRANCH = "master"
+_REPO = "https://github.com/colluca/sv2lean"
+_BRANCH = "main"
 _REPO_FILES = f"{_REPO}/blob/{_BRANCH}"
 # Where the site carries the local files.
 _LOCAL_DIR = "_files"
@@ -44,7 +44,7 @@ def _local():
 
 
 def _repo_root(config):
-    return Path(config.config_file_path).resolve().parent.parents[1]
+    return Path(config.config_file_path).resolve().parent
 
 
 def _repo_target(config, page_src_uri, target):

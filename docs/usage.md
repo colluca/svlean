@@ -5,9 +5,9 @@ dependencies locked in [`uv.lock`](../uv.lock), and elan for the Lean toolchain 
 [`lean/lean-toolchain`](../lean/lean-toolchain)).
 
 ```sh
-uv sync --project formal/sv2lean --extra test   # formal/sv2lean/.venv
-source formal/sv2lean/.venv/bin/activate
-(cd formal/sv2lean/lean && lake build)       # SVCore and ASIClib
+uv sync --extra test             # in the root of the repository, creates .venv
+source .venv/bin/activate
+(cd lean && lake build)          # SVCore and ASIClib
 
 # Translate a top module and everything it instantiates
 sv2lean translate --flist build/formal.flist -D SYNTHESIS --top cc_binary_to_gray --out out/

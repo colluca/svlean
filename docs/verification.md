@@ -12,7 +12,7 @@ verification result. You write three things:
    cover or witness), and how to treat the properties inside its instances.
 3. A Lean proof of the proposition that sv2lean emits for the objective.
 
-[pulp-formal](../../pulp-formal/README.md)
+[pulp-formal](https://github.com/colluca/pulp-formal)
 generates the harnesses and objectives of its obligations and admits the proofs. This page
 describes the generic mechanism underneath, which knows nothing about specific obligations.
 
@@ -336,7 +336,7 @@ pulp-formal, for instance, asks for a witness only on the domain of the spec.
 lemmas in `#!lean SVCore.Lemmas`). A proof usually starts from the parameter assumptions, derives
 the widths of the signals from them, proves `wf`, and then reasons about `run` bit by bit. The
 proofs of `cc_binary_to_gray`,
-[`Proofs.lean`](../../specs/cc_binary_to_gray/lean_proofs/Proofs.lean),
+[`Proofs.lean`](https://github.com/colluca/pulp-formal/blob/main/tests/fixtures/cc_binary_to_gray/lean_proofs/Proofs.lean),
 follow this pattern; pulp-formal builds the generated modules in a workspace and checks that
 such a module proves exactly the propositions it expects.
 

@@ -5,12 +5,7 @@
 `cc_binary_to_gray`, its spec and the counter fixture compile, and Lean proves them equal to
 `SVCoreTests`'s for every parameter value (tests/lean/RegenHand.lean)."""
 
-from conftest import HERE, REPO, lean_build, needs_lake, translate
-
-GRAY = [REPO / 'src' / 'cc_binary_to_gray.sv',
-        REPO / 'formal' / 'specs' / 'cc_binary_to_gray' / 'cc_binary_to_gray_spec.sv']
-COUNTER = [REPO / 'formal' / 'pulp-formal' / 'tests' / 'fixtures' / 'counter' / d / f
-           for d, f in (('rtl', 'fixture_counter.sv'), ('spec', 'fixture_counter_spec.sv'))]
+from conftest import COUNTER, GRAY, HERE, lean_build, needs_lake, translate
 
 
 @needs_lake

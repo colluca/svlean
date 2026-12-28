@@ -25,19 +25,13 @@ import subprocess
 
 import pytest
 
-from conftest import HERE, REPO, lake, lean_build, needs_lake, translate
+from conftest import GRAY, HERE, LZC, lake, lean_build, needs_lake, translate
 
-GRAY = [REPO / 'src' / 'cc_binary_to_gray.sv',
-        REPO / 'formal' / 'specs' / 'cc_binary_to_gray' / 'cc_binary_to_gray_spec.sv']
 # Widths slang elaborates: inside the legal domain (1 .. 2^31-1) up to its own size limit
 # (2^24-1 bits, and the RTL's a_ext has Width+1), and the two edges of the declared type
 # outside it, where the ranges are not Width bits.
 SLANG_WIDTHS = [(1, "1"), (2, "2"), (3, "3"), (13, "13"), (64, "64"),
                 (2 ** 24 - 2, str(2 ** 24 - 2)), (0, "0"), (2 ** 32 - 1, "32'hFFFFFFFF")]
-
-
-LZC = [REPO / 'src' / 'cc_pkg.sv', REPO / 'src' / 'cc_lzc.sv',
-       REPO / 'formal' / 'specs' / 'cc_lzc' / 'cc_lzc_spec.sv']
 
 
 def lean_eval(tmp_path, exprs, ip='cc_binary_to_gray', files=GRAY):
@@ -123,8 +117,8 @@ def test_generated_logic_and_its_obligations(tmp_path):
 
 @needs_lake
 def test_a_past_bug_of_the_lzc_shows_in_its_translation(tmp_path):
-    """Before commit 7b9eae4, `cc_lzc` returned the wrong count for an input without a one, at
-    widths such as 5, whose tree has a leaf beyond the input."""
+    """Before commit 7b9eae4 of common_cells, `cc_lzc` returned the wrong count for an input
+    without a one, at widths such as 5, whose tree has a leaf beyond the input."""
     [pkg, rtl, spec] = LZC
     fixed = "index_nodes[2 ** level - 1 + k] = (NumLevels)'(Width - 1);"
     assert rtl.read_text().count(fixed) == 1
@@ -207,7 +201,7 @@ def simulate(wd, files):
     """Build the testbench `tb.sv` in the directory `wd` with `files` and run it. Returns the
     integers on each line it prints."""
     build = subprocess.run([verilator(), '--binary', '-Wno-fatal', '-DSYNTHESIS',
-                            '-I' + str(REPO / 'include'), '--top-module', 'tb'] +
+                            '--top-module', 'tb'] +
                            [str(f) for f in files] + ['tb.sv', '-o', 'sim'],
                            cwd=str(wd), stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                            universal_newlines=True, timeout=1800)

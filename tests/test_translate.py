@@ -10,12 +10,9 @@ import re
 
 import pytest
 
-from conftest import REPO, translate
+from conftest import GRAY, translate
 from sv2lean import cli, objectives
 from sv2lean.diagnostics import INPUT, INVALID, UNSUPPORTED, TranslationError
-
-GRAY = [REPO / 'src' / 'cc_binary_to_gray.sv',
-        REPO / 'formal' / 'specs' / 'cc_binary_to_gray' / 'cc_binary_to_gray_spec.sv']
 
 
 def text_of(tmp_path, sv, top, **kw):

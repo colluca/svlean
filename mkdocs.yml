@@ -6,7 +6,7 @@
 # generated from its docstrings.
 #
 #   pip install -e '.[docs]'
-#   mkdocs build --strict        # or: make -C formal sv2lean_docs
+#   mkdocs build --strict        # or: make sv2lean_docs
 
 site_name: sv2lean
 site_description: Translate parametric SystemVerilog into Lean programs and propositions to prove

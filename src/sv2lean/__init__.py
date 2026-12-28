@@ -5,7 +5,7 @@
 
 Parameters stay free: a module becomes a family of Lean functions indexed by its parameters,
 of their declared SV types. The documentation, including the supported subset and the rules of
-the translation, is in `formal/sv2lean/docs/`; README.md says how to build and browse it.
+the translation, is in `docs/`; README.md says how to build and browse it.
 """
 
 from importlib.metadata import version

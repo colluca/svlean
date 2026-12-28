@@ -1,7 +1,7 @@
 # Tests
 
 ```sh
-(cd formal/sv2lean && pytest)
+make sv2lean_test                # installs sv2lean and builds its Lean package first
 ```
 
 - [`tests/test_translate.py`](../tests/test_translate.py): unit tests of sizing, obligations, choices, instances,
@@ -26,4 +26,4 @@
 
   The tests that simulate are skipped when Verilator 5 is not installed.
 
-CI runs the tests and the Lean build in [`.github/workflows/formal-lean.yml`](../../../.github/workflows/formal-lean.yml).
+CI runs the tests and the Lean build in [`.github/workflows/ci.yml`](../.github/workflows/ci.yml).

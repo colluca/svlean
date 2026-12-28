@@ -6,7 +6,7 @@
 SVCore is a subset of SystemVerilog defined in Lean. Its operations are operations of
 SystemVerilog, such as `&`, `?:` or a part-select, and each is a Lean function whose body
 states what the operation means. The functions are defined once, in
-[`SVCore.lean`](https://github.com/pulp-platform/common_cells/blob/master/formal/sv2lean/lean/SVCore.lean),
+[`SVCore.lean`](https://github.com/colluca/sv2lean/blob/main/lean/SVCore.lean),
 and every translated module is written with them. This splits the translation into two steps
 that can be reviewed separately: the [`Translator`][sv2lean.lower.Translator] only chooses an
 SVCore operation for each SystemVerilog operation, and `SVCore.lean` alone says what the
@@ -604,11 +604,11 @@ def program(t, names=None, indent=0):
     """Print the term `t` as Lean, and return the text.
 
     Each SVCore operation is printed as the `SVCore.Op` function that defines it, in
-    [`SVCore.lean`](https://github.com/pulp-platform/common_cells/blob/master/formal/sv2lean/lean/SVCore.lean).
+    [`SVCore.lean`](https://github.com/colluca/sv2lean/blob/main/lean/SVCore.lean).
     The rest is printed with Lean's own constructs, which are a `let` per binding on a line of
     its own, tuples, structures, and the `run` of a child module. The printer gives no meaning
     to an operation, it only names it. The implementation in
-    [`SVCore.lean`](https://github.com/pulp-platform/common_cells/blob/master/formal/sv2lean/lean/SVCore.lean) denotes its meaning.
+    [`SVCore.lean`](https://github.com/colluca/sv2lean/blob/main/lean/SVCore.lean) denotes its meaning.
 
     `names` maps the variables that `t` reads but does not bind, such as the inputs and choices
     of a module, to the Lean terms printed in their place. In a module's `run`, for example, the
