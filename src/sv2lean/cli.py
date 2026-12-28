@@ -4,8 +4,7 @@
 """Command-line interface.
 
     sv2lean translate --flist sources.f --top cc_binary_to_gray --out build/sv2lean
-    sv2lean translate --flist sources.f --file pf_conformance.sv \\
-        --objectives objectives.json --out build/sv2lean
+    sv2lean translate --flist sources.f --objectives objectives.json --out build/sv2lean
     sv2lean lean-path
 
 `translate` is the default command: `sv2lean --flist sources.f --top ... --out ...` is the same
@@ -50,7 +49,7 @@ def translate(args):
         if args.objectives:
             specs = objectives.read(args.objectives)
         tops = args.top or [s['top'] for s in specs]
-        sources = Sources(args.flist, args.file, args.define, args.base)
+        sources = Sources(args.flist, args.define, args.base)
         tr = Translator(Reader(sources))
         for top in tops:
             tr.module(top, None)
@@ -74,8 +73,7 @@ def build_parser():
     sub = ap.add_subparsers(dest='cmd')
     sub.required = True
     t = sub.add_parser('translate', help='translate SV modules into Lean')
-    t.add_argument('--flist', help='slang command file (-F) with the sources')
-    t.add_argument('--file', action='append', default=[], help='an extra source file')
+    t.add_argument('--flist', required=True, help='slang command file (-F) with the sources')
     t.add_argument('-D', '--define', action='append', default=[], metavar='NAME[=VALUE]')
     # What to translate: modules by name, or the top modules of objectives, never both.
     what = t.add_mutually_exclusive_group(required=True)

@@ -51,11 +51,18 @@ def write_sources(tmp_path, sources):
     return paths
 
 
+def write_flist(tmp_path, paths):
+    """A command file that lists the source files `paths`."""
+    flist = tmp_path / 'sources.f'
+    flist.write_text(''.join('{}\n'.format(p) for p in paths))
+    return flist
+
+
 def translate(tmp_path, sources, tops, specs=(), files=(), out=None):
     """Translate the SV texts `sources` ({file name: text}) and `files`; returns
     (translator, manifest, output directory)."""
     paths = write_sources(tmp_path, sources) + [Path(f) for f in files]
-    src = Sources(files=paths, defines=['SYNTHESIS'], base=SV2LEAN)
+    src = Sources(write_flist(tmp_path, paths), defines=['SYNTHESIS'], base=SV2LEAN)
     tr = Translator(Reader(src))
     spec_path = tmp_path / 'objectives.json'
     spec_path.write_text(json.dumps(list(specs)))

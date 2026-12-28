@@ -18,7 +18,7 @@ describes the generic mechanism underneath, which knows nothing about specific o
 
 ## Harnesses
 
-A harness is ordinary SV, read with the other sources (`--file` or the command file). Its
+A harness is ordinary SV, listed with the other sources in the command file (`--flist`). Its
 properties are of three kinds:
 
 - `assume`: a hypothesis. An assumption that reads only parameters (in an `initial` block)
@@ -64,8 +64,7 @@ top, which the schema cannot express. Two more rules depend on the kind:
 The command is that of [Usage](usage.md):
 
 ```sh
-sv2lean translate --flist sources.f --file equiv.sv --file domain.sv \
-    --objectives objectives.json --out out/
+sv2lean translate --flist sources.f --objectives objectives.json --out out/
 ```
 
 ## What an objective states

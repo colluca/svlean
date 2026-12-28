@@ -13,8 +13,7 @@ source .venv/bin/activate
 sv2lean translate --flist build/formal.flist -D SYNTHESIS --top cc_binary_to_gray --out out/
 
 # Translate a harness together with its proof objectives (as pulp-formal does)
-sv2lean translate --flist build/formal.flist -D SYNTHESIS --file pf_conformance.sv \
-    --objectives objectives.json --out out/
+sv2lean translate --flist sources.f -D SYNTHESIS --objectives objectives.json --out out/
 
 sv2lean lean-path                            # the path where the Lean SVCore library is installed
 ```

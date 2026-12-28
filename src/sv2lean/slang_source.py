@@ -53,11 +53,11 @@ class Sources:
     name to the syntax node of its declaration within those trees.
     """
 
-    def __init__(self, flist=None, files=(), defines=(), base=None):
+    def __init__(self, flist, defines=(), base=None):
         """Read and parse the sources with slang's driver.
 
-        `flist` is a slang command file, read as with `-F`; `files` are extra source files.
-        `defines` (each `NAME` or `NAME=VALUE`) are applied as `-D` options. `base` is the
+        `flist` is a slang command file, read as with `-F`. `defines` (each `NAME` or
+        `NAME=VALUE`) are applied as `-D` options. `base` is the
         directory that source locations are reported relative to; without it, locations use
         absolute paths.
 
@@ -65,11 +65,7 @@ class Sources:
         error, or if a module or package is declared twice.
         """
         self.base = Path(base).resolve() if base else None
-        args = ['slang']
-        if flist:
-            args += ['-F', str(Path(flist).resolve())]
-        args += ['-D' + d for d in defines]
-        args += [str(Path(f).resolve()) for f in files]
+        args = ['slang', '-F', str(Path(flist).resolve())] + ['-D' + d for d in defines]
         d = driver.Driver()
         d.addStandardArgs()
         if not (d.parseCommandLine(shlex.join(args)) and d.processOptions() and

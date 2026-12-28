@@ -10,7 +10,7 @@ import re
 
 import pytest
 
-from conftest import GRAY, translate
+from conftest import GRAY, translate, write_flist
 from sv2lean import cli, objectives
 from sv2lean.diagnostics import INPUT, INVALID, UNSUPPORTED, TranslationError
 
@@ -584,15 +584,17 @@ def test_output_is_reproducible_byte_for_byte(tmp_path):
 
 def test_cli_translates_and_reports_failures_with_a_location(tmp_path):
     out = tmp_path / 'out'
-    assert cli.main(['translate', '--top', 'cc_binary_to_gray', '--out', str(out), '-D',
-                     'SYNTHESIS'] + sum([['--file', str(f)] for f in GRAY], [])) == 0
+    flist = str(write_flist(tmp_path, GRAY))
+    assert cli.main(['translate', '--flist', flist, '--top', 'cc_binary_to_gray', '--out',
+                     str(out), '-D', 'SYNTHESIS']) == 0
     man = json.loads((out / 'manifest.json').read_text())
     assert {f['path'].split('/')[-1] for f in man['inputs']['files']} == \
-        {'cc_binary_to_gray.sv', 'cc_binary_to_gray_spec.sv'}
+        {'sources.f', 'cc_binary_to_gray.sv', 'cc_binary_to_gray_spec.sv'}
     assert man['semantics']['toolchain'] == 'leanprover/lean4:v4.35.0'
     bad = tmp_path / 'bad.sv'
     bad.write_text('module bad (input logic a, output logic y);\n  assign y = a / a;\nendmodule\n')
-    assert cli.main(['translate', '--top', 'bad', '--file', str(bad), '--out', str(out)]) == 1
+    flist = str(write_flist(tmp_path, [bad]))
+    assert cli.main(['translate', '--flist', flist, '--top', 'bad', '--out', str(out)]) == 1
     [diag] = json.loads((out / 'diagnostics.json').read_text())
     assert diag['kind'] == UNSUPPORTED and diag['location'].endswith('bad.sv:2:14')
 
