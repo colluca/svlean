@@ -1,1 +1,1 @@
-::: sv2lean.cli
+::: svlean.cli

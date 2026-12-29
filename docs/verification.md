@@ -1,16 +1,16 @@
 # Verification
 
 [Translation](translation.md) turns SV modules into Lean programs. This page is about using
-them to verify a design: what you write, what sv2lean states from it, and what is left to prove.
+them to verify a design: what you write, what SVLean states from it, and what is left to prove.
 
-sv2lean states what to prove, but it does not prove anything, and a translation is not a
+SVLean states what to prove, but it does not prove anything, and a translation is not a
 verification result. You write three things:
 
 1. A *harness*: a top module, in SV, that instantiates the design (and its spec, if any) and
    states the properties to check as SV assertions, assumptions and covers.
 2. An *objective* for the harness, in a JSON file: which module is the top, its kind (prove,
    cover or witness), and how to treat the properties inside its instances.
-3. A Lean proof of the proposition that sv2lean emits for the objective.
+3. A Lean proof of the proposition that SVLean emits for the objective.
 
 [pulp-formal](https://github.com/colluca/pulp-formal)
 generates the harnesses and objectives of its obligations and admits the proofs. This page
@@ -34,7 +34,7 @@ the design and its spec usable unchanged inside a harness, and what [roles](#rol
 
 `--objectives` takes a JSON file that holds a list of objectives, at most one of each kind per
 harness. Its structure is given by the JSON schema
-[`objectives.schema.json`](../src/sv2lean/objectives.schema.json), which sv2lean checks the file
+[`objectives.schema.json`](../src/svlean/objectives.schema.json), which SVLean checks the file
 against before translating anything:
 
 ```json
@@ -64,12 +64,12 @@ top, which the schema cannot express. Two more rules depend on the kind:
 The command is that of [Usage](usage.md):
 
 ```sh
-sv2lean translate --flist sources.f --objectives objectives.json --out out/
+svlean translate --flist sources.f --objectives objectives.json --out out/
 ```
 
 ## What an objective states
 
-For each objective, sv2lean adds the proposition to prove to the namespace of its top,
+For each objective, SVLean adds the proposition to prove to the namespace of its top,
 `#!lean Gen.<top>` in `Gen/<top>.lean`, as a definition named after its kind:
 `prove_objective`, `cover_objective` or `witness_objective`.
 
@@ -159,7 +159,7 @@ under the spec's assumptions:
   {"action": "remove", "flavor": "assume", "instance": "i_dut"}]}
 ```
 
-sv2lean emits, in `Gen/equiv.lean`:
+SVLean emits, in `Gen/equiv.lean`:
 
 ```lean
 /-- The prove objective of the harness `equiv`, from its roles:
@@ -328,11 +328,11 @@ theorem domain_reachable : Gen.domain.cover_objective := ...
 theorem domain_witness : Gen.domain.witness_objective := ...
 ```
 
-Which objectives a verification needs is up to whoever writes them, not sv2lean.
+Which objectives a verification needs is up to whoever writes them, not SVLean.
 pulp-formal, for instance, asks for a witness only on the domain of the spec.
 
-`sv2lean lean-path` gives the Lean library that the generated modules need (SVCore, with its
-lemmas in `#!lean SVCore.Lemmas`). A proof usually starts from the parameter assumptions, derives
+`svlean lean-path` gives the Lean library that the generated modules need (SVLean.Core, with its
+lemmas in `#!lean SVLean.Core.Lemmas`). A proof usually starts from the parameter assumptions, derives
 the widths of the signals from them, proves `wf`, and then reasons about `run` bit by bit. The
 proofs of `cc_binary_to_gray`,
 [`Proofs.lean`](https://github.com/colluca/pulp-formal/blob/main/tests/fixtures/cc_binary_to_gray/lean_proofs/Proofs.lean),
@@ -341,7 +341,7 @@ such a module proves exactly the propositions it expects.
 
 ## Limits
 
-- A harness must be combinational: sv2lean refuses an objective whose top is sequential.
+- A harness must be combinational: SVLean refuses an objective whose top is sequential.
 - A requirement that an instance's assumptions read no signal of the top (`independent`) is
   refused.
-- Concurrent properties are not translated: sv2lean refuses an objective whose harness holds one.
+- Concurrent properties are not translated: SVLean refuses an objective whose harness holds one.

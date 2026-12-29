@@ -3,7 +3,7 @@ Copyright 2026 ETH Zurich and University of Bologna.
 Licensed under the Apache License, Version 2.0, see LICENSE for details.
 SPDX-License-Identifier: Apache-2.0
 -/
-import SVCoreTests.Counter
+import SVLeanTests.Counter
 
 /-!
 # Proof that the counter machines agree for every legal `Width`
@@ -11,9 +11,9 @@ import SVCoreTests.Counter
 The proof of the Lean-MLIR spike, ported.
 -/
 
-namespace SVCoreTests.Counter
+namespace SVLeanTests.Counter
 
-open SVCore
+open SVLean.Core
 
 theorem widths (p : Params) (hp : Legal p) :
     qW p = p.Width.toNat ∧ l1 p = p.Width.toNat ∧ repN p = p.Width.toNat := by
@@ -101,4 +101,4 @@ theorem conformance (p : Params) (hp : Legal p) (stim : Nat → Inputs)
       (spec p).out ((spec p).stateAt stim a0 (k + 1)) (stim (k + 1))
     rw [hstate k, out_eq p hp]
 
-end SVCoreTests.Counter
+end SVLeanTests.Counter

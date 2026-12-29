@@ -3,9 +3,9 @@
 # SPDX-License-Identifier: Apache-2.0
 """Report where and why a translation stops.
 
-[`TranslationError`][sv2lean.diagnostics.TranslationError] is the error that stops a
-translation, at a [`Loc`][sv2lean.diagnostics.Loc] in the sources.
-[`unsupported`][sv2lean.diagnostics.unsupported] and [`invalid`][sv2lean.diagnostics.invalid]
+[`TranslationError`][svlean.diagnostics.TranslationError] is the error that stops a
+translation, at a [`Loc`][svlean.diagnostics.Loc] in the sources.
+[`unsupported`][svlean.diagnostics.unsupported] and [`invalid`][svlean.diagnostics.invalid]
 create the errors of the two most common kinds.
 """
 
@@ -30,7 +30,7 @@ class Loc:
 
 
 # The kinds of error.
-UNSUPPORTED = 'unsupported'  # valid SV that is outside the subset sv2lean translates
+UNSUPPORTED = 'unsupported'  # valid SV that is outside the subset SVLean translates
 INVALID = 'invalid'          # input that is not valid SV, or cannot be translated as written
 INPUT = 'input'              # inputs that cannot be read or used, e.g. an unknown top module
 
@@ -39,16 +39,16 @@ class TranslationError(Exception):
     """An error that stops a translation.
 
     A translation fails closed. A construct outside the supported subset, a name that does not
-    resolve, or any other input that sv2lean cannot translate faithfully raises this error at
+    resolve, or any other input that SVLean cannot translate faithfully raises this error at
     its source location, instead of being skipped or reported as a warning. The error stops the
-    whole translation, and `sv2lean translate` then writes it to `diagnostics.json` and
-    nothing else (see [`cli`][sv2lean.cli]).
+    whole translation, and `svlean translate` then writes it to `diagnostics.json` and
+    nothing else (see [`cli`][svlean.cli]).
     """
 
     def __init__(self, loc, message, kind=UNSUPPORTED):
         """Create an error of the given kind, with a message for the user.
 
-        `loc` is the [`Loc`][sv2lean.diagnostics.Loc] of the construct that stopped the
+        `loc` is the [`Loc`][svlean.diagnostics.Loc] of the construct that stopped the
         translation, or None if the error concerns the input as a whole, such as a file that
         cannot be read. `kind` is `UNSUPPORTED`, `INVALID` or `INPUT`.
         """
@@ -69,7 +69,7 @@ class TranslationError(Exception):
 
 
 def unsupported(loc, message):
-    """Return an error, at `loc`, for valid SystemVerilog that sv2lean does not translate."""
+    """Return an error, at `loc`, for valid SystemVerilog that SVLean does not translate."""
     return TranslationError(loc, message, UNSUPPORTED)
 
 

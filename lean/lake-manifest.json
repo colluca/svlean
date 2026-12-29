@@ -11,6 +11,6 @@
    "inputRev": "3661b9f0de1394bd4e75efa8efab5ca9f6cca53b",
    "inherited": false,
    "configFile": "lakefile.toml"}],
- "name": "sv2lean",
+ "name": "svlean",
  "lakeDir": ".lake",
  "fixedToolchain": false}

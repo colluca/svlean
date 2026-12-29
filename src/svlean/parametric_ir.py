@@ -1,35 +1,35 @@
 # Copyright 2026 ETH Zurich and University of Bologna.
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
-"""Define the node classes of the AST that sv2lean builds for each module and package.
+"""Define the node classes of the AST that SVLean builds for each module and package.
 
 The AST sits between slang's syntax tree and the Lean output: the
-[`Reader`][sv2lean.slang_source.Reader] builds it from the syntax tree, and the
-[`Translator`][sv2lean.lower.Translator] translates it to Lean. The AST describes the module as
+[`Reader`][svlean.slang_source.Reader] builds it from the syntax tree, and the
+[`Translator`][svlean.lower.Translator] translates it to Lean. The AST describes the module as
 written, for all values of its parameters: a parameter stays a name, a range such as
 `[Width-1:0]` stays two expressions over the parameter, and a loop stays a
-loop. Every node records its source location, a [`Loc`][sv2lean.diagnostics.Loc], in its `loc`
+loop. Every node records its source location, a [`Loc`][svlean.diagnostics.Loc], in its `loc`
 field.
 
 The root of the AST of a module is a
-[`ParametricModule`][sv2lean.parametric_ir.ParametricModule]. Its other nodes are module items ([`ContAssign`][sv2lean.parametric_ir.ContAssign],
-[`AlwaysComb`][sv2lean.parametric_ir.AlwaysComb], [`AlwaysFF`][sv2lean.parametric_ir.AlwaysFF],
-[`Instance`][sv2lean.parametric_ir.Instance],
-[`GenFor`][sv2lean.parametric_ir.GenFor], ...), statements
-([`Assign`][sv2lean.parametric_ir.Assign], [`If`][sv2lean.parametric_ir.If],
-[`ForDown`][sv2lean.parametric_ir.ForDown], ...), expressions
-([`Ident`][sv2lean.parametric_ir.Ident], [`Binary`][sv2lean.parametric_ir.Binary],
-[`BitSel`][sv2lean.parametric_ir.BitSel], ...) and data types
-([`TypeSpec`][sv2lean.parametric_ir.TypeSpec] and
-[`NamedType`][sv2lean.parametric_ir.NamedType]).
+[`ParametricModule`][svlean.parametric_ir.ParametricModule]. Its other nodes are module items ([`ContAssign`][svlean.parametric_ir.ContAssign],
+[`AlwaysComb`][svlean.parametric_ir.AlwaysComb], [`AlwaysFF`][svlean.parametric_ir.AlwaysFF],
+[`Instance`][svlean.parametric_ir.Instance],
+[`GenFor`][svlean.parametric_ir.GenFor], ...), statements
+([`Assign`][svlean.parametric_ir.Assign], [`If`][svlean.parametric_ir.If],
+[`ForDown`][svlean.parametric_ir.ForDown], ...), expressions
+([`Ident`][svlean.parametric_ir.Ident], [`Binary`][svlean.parametric_ir.Binary],
+[`BitSel`][svlean.parametric_ir.BitSel], ...) and data types
+([`TypeSpec`][svlean.parametric_ir.TypeSpec] and
+[`NamedType`][svlean.parametric_ir.NamedType]).
 
-The root of the AST of a package is a [`Package`][sv2lean.parametric_ir.Package], which holds a
-node for each of its items: an [`EnumType`][sv2lean.parametric_ir.EnumType], a
-[`Function`][sv2lean.parametric_ir.Function], or, for an item that sv2lean does not support, an
-[`UnsupportedItem`][sv2lean.parametric_ir.UnsupportedItem]. A module refers to these items by
+The root of the AST of a package is a [`Package`][svlean.parametric_ir.Package], which holds a
+node for each of its items: an [`EnumType`][svlean.parametric_ir.EnumType], a
+[`Function`][svlean.parametric_ir.Function], or, for an item that SVLean does not support, an
+[`UnsupportedItem`][svlean.parametric_ir.UnsupportedItem]. A module refers to these items by
 name, and its AST does not contain them.
 
-[`dump`][sv2lean.parametric_ir.dump] converts an AST to JSON, for inspection.
+[`dump`][svlean.parametric_ir.dump] converts an AST to JSON, for inspection.
 """
 
 import dataclasses
@@ -164,7 +164,7 @@ class Cast:
     """A cast of the expression `x`, such as `T'(x)` or `signed'(x)`.
 
     In a cast to an integral type `T`, `to` is that type, a
-    [`TypeSpec`][sv2lean.parametric_ir.TypeSpec]. In a cast that only changes the signedness,
+    [`TypeSpec`][svlean.parametric_ir.TypeSpec]. In a cast that only changes the signedness,
     `to` is the string `'signed'` or `'unsigned'`.
     """
     loc: Loc
@@ -242,7 +242,7 @@ class NamedType:
 class VarDecl:
     """A variable declaration, either in the module body or at the start of a block.
 
-    `name` is the declared name and `type` its [`TypeSpec`][sv2lean.parametric_ir.TypeSpec].
+    `name` is the declared name and `type` its [`TypeSpec`][svlean.parametric_ir.TypeSpec].
     """
     loc: Loc
     name: str
@@ -253,7 +253,7 @@ class VarDecl:
 class Block:
     """A `begin ... end` block.
 
-    `decls` holds the [`VarDecl`][sv2lean.parametric_ir.VarDecl]s of the variables that the
+    `decls` holds the [`VarDecl`][svlean.parametric_ir.VarDecl]s of the variables that the
     block declares, and `stmts` the statements that follow them.
     """
     loc: Loc
@@ -265,8 +265,8 @@ class Block:
 class Assign:
     """A blocking assignment `lhs = rhs` or a nonblocking assignment `lhs <= rhs`.
 
-    `lhs` is an [`Ident`][sv2lean.parametric_ir.Ident] or a
-    [`BitSel`][sv2lean.parametric_ir.BitSel], and `nonblocking` tells which of the two kinds
+    `lhs` is an [`Ident`][svlean.parametric_ir.Ident] or a
+    [`BitSel`][svlean.parametric_ir.BitSel], and `nonblocking` tells which of the two kinds
     of assignment this is.
     """
     loc: Loc
@@ -377,7 +377,7 @@ class AlwaysFF:
 class Initial:
     """An `initial` block, which may contain only immediate properties.
 
-    `props` holds those properties, as [`Prop`][sv2lean.parametric_ir.Prop]s.
+    `props` holds those properties, as [`Prop`][svlean.parametric_ir.Prop]s.
     """
     loc: Loc
     props: Tuple
@@ -400,8 +400,8 @@ class Instance:
 
 @dataclasses.dataclass(frozen=True)
 class GenBlock:
-    """A block of generated items, i.e. a branch of a [`GenIf`][sv2lean.parametric_ir.GenIf]
-    or the body of a [`GenFor`][sv2lean.parametric_ir.GenFor].
+    """A block of generated items, i.e. a branch of a [`GenIf`][svlean.parametric_ir.GenIf]
+    or the body of a [`GenFor`][svlean.parametric_ir.GenFor].
 
     `name` is the label of the block, or the empty string if it has none. `items` holds its
     items, of the same classes as those of a module.
@@ -415,7 +415,7 @@ class GenBlock:
 class GenIf:
     """A conditional generate construct `if (cond) then else els`.
 
-    `then` and `els` are [`GenBlock`][sv2lean.parametric_ir.GenBlock]s, and `els` is None if
+    `then` and `els` are [`GenBlock`][svlean.parametric_ir.GenBlock]s, and `els` is None if
     there is no `else`. In an `else if` chain, `els` is a block without a name that holds the
     next `GenIf`.
     """
@@ -430,7 +430,7 @@ class GenFor:
     """A loop generate construct `for (genvar var = 0; var < stop; var++) body`.
 
     The condition may also compare `unsigned'(var)`, as `cast` tells. `var` is the name of the
-    genvar, `stop` the bound, `body` a [`GenBlock`][sv2lean.parametric_ir.GenBlock], and
+    genvar, `stop` the bound, `body` a [`GenBlock`][svlean.parametric_ir.GenBlock], and
     `header` the text between the parentheses, as written.
     """
     loc: Loc
@@ -460,8 +460,8 @@ class Param:
     """A parameter, declared either in the module header or with `localparam`.
 
     `local` tells whether it is a local parameter. `type` is its
-    [`TypeSpec`][sv2lean.parametric_ir.TypeSpec] or
-    [`NamedType`][sv2lean.parametric_ir.NamedType], or None if the parameter is implicitly
+    [`TypeSpec`][svlean.parametric_ir.TypeSpec] or
+    [`NamedType`][svlean.parametric_ir.NamedType], or None if the parameter is implicitly
     typed. `default` is the expression of its default value, or None if it has none. `text`
     is the declaration as written.
     """
@@ -478,7 +478,7 @@ class Port:
     """A port declared in the module header.
 
     `direction` is `input` or `output`, and `type` is the port's
-    [`TypeSpec`][sv2lean.parametric_ir.TypeSpec].
+    [`TypeSpec`][svlean.parametric_ir.TypeSpec].
     """
     loc: Loc
     name: str
@@ -490,7 +490,7 @@ class Port:
 class EnumType:
     """An enumeration that a package declares with `typedef enum`.
 
-    `base` is its base type, a [`TypeSpec`][sv2lean.parametric_ir.TypeSpec]. `members` holds a
+    `base` is its base type, a [`TypeSpec`][svlean.parametric_ir.TypeSpec]. `members` holds a
     pair `(name, value)` for each member, where `value` is an expression, or None if the
     member has the value after that of the previous one.
     """
@@ -506,8 +506,8 @@ class Function:
 
     `type` is the type it returns. `args` holds a pair `(name, type)` for each of its
     arguments, all inputs. `body` holds its statements, which are only
-    [`If`][sv2lean.parametric_ir.If]s, [`Block`][sv2lean.parametric_ir.Block]s without
-    declarations and [`Return`][sv2lean.parametric_ir.Return]s.
+    [`If`][svlean.parametric_ir.If]s, [`Block`][svlean.parametric_ir.Block]s without
+    declarations and [`Return`][svlean.parametric_ir.Return]s.
     """
     loc: Loc
     name: str
@@ -518,7 +518,7 @@ class Function:
 
 @dataclasses.dataclass(frozen=True)
 class UnsupportedItem:
-    """An item of a package that sv2lean does not support, such as a structure.
+    """An item of a package that SVLean does not support, such as a structure.
 
     It takes the place of the item in the AST, so that a package may declare the item as long as
     nothing uses it. Using it is an error. `names` holds the names that the item declares, if
@@ -535,10 +535,10 @@ class Package:
     """The AST of a package, the root of the tree.
 
     `name` is the package's name and `file` the path of the file that declares it, as in a
-    [`ParametricModule`][sv2lean.parametric_ir.ParametricModule]. `items` holds all of its items,
-    in source order: [`EnumType`][sv2lean.parametric_ir.EnumType]s,
-    [`Function`][sv2lean.parametric_ir.Function]s and
-    [`UnsupportedItem`][sv2lean.parametric_ir.UnsupportedItem]s.
+    [`ParametricModule`][svlean.parametric_ir.ParametricModule]. `items` holds all of its items,
+    in source order: [`EnumType`][svlean.parametric_ir.EnumType]s,
+    [`Function`][svlean.parametric_ir.Function]s and
+    [`UnsupportedItem`][svlean.parametric_ir.UnsupportedItem]s.
     """
     name: str
     loc: Loc
@@ -552,18 +552,18 @@ class ParametricModule:
 
     `name` is the module's name and `file` the path of the file that declares it, as given in
     source locations (relative to the `base` directory of
-    [`Sources`][sv2lean.slang_source.Sources] if one was set). `imports` holds the package
+    [`Sources`][svlean.slang_source.Sources] if one was set). `imports` holds the package
     items it imports in its header, as written, such as `pkg::*`. `params` and `ports` hold the
-    [`Param`][sv2lean.parametric_ir.Param]s and [`Port`][sv2lean.parametric_ir.Port]s of its
+    [`Param`][svlean.parametric_ir.Param]s and [`Port`][svlean.parametric_ir.Port]s of its
     header. `items` holds the items of its
-    body, in source order: [`VarDecl`][sv2lean.parametric_ir.VarDecl],
-    [`ContAssign`][sv2lean.parametric_ir.ContAssign],
-    [`AlwaysComb`][sv2lean.parametric_ir.AlwaysComb],
-    [`AlwaysFF`][sv2lean.parametric_ir.AlwaysFF], [`Initial`][sv2lean.parametric_ir.Initial],
-    [`Instance`][sv2lean.parametric_ir.Instance], [`GenIf`][sv2lean.parametric_ir.GenIf],
-    [`GenFor`][sv2lean.parametric_ir.GenFor],
-    [`ConcurrentProp`][sv2lean.parametric_ir.ConcurrentProp], and a
-    [`Param`][sv2lean.parametric_ir.Param] for each `localparam` of the body.
+    body, in source order: [`VarDecl`][svlean.parametric_ir.VarDecl],
+    [`ContAssign`][svlean.parametric_ir.ContAssign],
+    [`AlwaysComb`][svlean.parametric_ir.AlwaysComb],
+    [`AlwaysFF`][svlean.parametric_ir.AlwaysFF], [`Initial`][svlean.parametric_ir.Initial],
+    [`Instance`][svlean.parametric_ir.Instance], [`GenIf`][svlean.parametric_ir.GenIf],
+    [`GenFor`][svlean.parametric_ir.GenFor],
+    [`ConcurrentProp`][svlean.parametric_ir.ConcurrentProp], and a
+    [`Param`][svlean.parametric_ir.Param] for each `localparam` of the body.
     """
     name: str
     loc: Loc
@@ -578,7 +578,7 @@ def dump(value):
     """Return a JSON-ready form of a node of the AST, or of a list of nodes.
 
     Each node becomes a dictionary of its fields, plus the name of its class under the key
-    `_`. The result is deterministic. `sv2lean translate` writes it to `ir/<module>.json` and
+    `_`. The result is deterministic. `svlean translate` writes it to `ir/<module>.json` and
     `ir/<package>.json`, for inspection only, and nothing reads it back.
     """
     if isinstance(value, Loc):

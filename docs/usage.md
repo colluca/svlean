@@ -1,25 +1,25 @@
 # Usage
 
-Requirements: [uv](https://docs.astral.sh/uv/), which installs sv2lean with Python 3.12 and the
+Requirements: [uv](https://docs.astral.sh/uv/), which installs SVLean with Python 3.12 and the
 dependencies locked in [`uv.lock`](../uv.lock), and elan for the Lean toolchain (pinned in
 [`lean/lean-toolchain`](../lean/lean-toolchain)).
 
 ```sh
 uv sync --extra test             # in the root of the repository, creates .venv
 source .venv/bin/activate
-(cd lean && lake build)          # SVCore and ASIClib
+(cd lean && lake build)          # SVLean.Core and ASIClib
 
 # Translate a top module and everything it instantiates
-sv2lean translate --flist build/formal.flist -D SYNTHESIS --top cc_binary_to_gray --out out/
+svlean translate --flist build/formal.flist -D SYNTHESIS --top cc_binary_to_gray --out out/
 
 # Translate a harness together with its proof objectives (as pulp-formal does)
-sv2lean translate --flist sources.f -D SYNTHESIS --objectives objectives.json --out out/
+svlean translate --flist sources.f -D SYNTHESIS --objectives objectives.json --out out/
 
-sv2lean lean-path                            # the path where the Lean SVCore library is installed
+svlean lean-path                            # the path where the Lean SVLean.Core library is installed
 ```
 
 `--objectives` takes an _objectives_ file as described in the [Verification](verification.md#the-objectives-file) page, and translates the top module of each
-objective. It cannot be combined with `--top`. With `--top`, sv2lean translates the modules
+objective. It cannot be combined with `--top`. With `--top`, SVLean translates the modules
 only: it lists their concurrent properties without translating them into a Lean proposition.
 
 The output directory holds:

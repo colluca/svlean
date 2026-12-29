@@ -1,1 +1,1 @@
-::: sv2lean.manifest
+::: svlean.manifest

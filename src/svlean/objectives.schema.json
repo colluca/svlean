@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "title": "sv2lean objectives",
-  "description": "The objectives file of `sv2lean translate --objectives`: a list of objectives, each stated on a top module, which is translated with every module it instantiates. Checks that a schema cannot express (at most one objective of each kind per top, the covers a kind needs) are done by sv2lean during the translation.",
+  "title": "SVLean objectives",
+  "description": "The objectives file of `svlean translate --objectives`: a list of objectives, each stated on a top module, which is translated with every module it instantiates. Checks that a schema cannot express (at most one objective of each kind per top, the covers a kind needs) are done by svlean during the translation.",
   "type": "array",
   "items": {"$ref": "#/definitions/objective"},
   "definitions": {

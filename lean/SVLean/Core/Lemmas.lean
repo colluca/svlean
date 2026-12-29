@@ -3,12 +3,12 @@ Copyright 2026 ETH Zurich and University of Bologna.
 Licensed under the Apache License, Version 2.0, see LICENSE for details.
 SPDX-License-Identifier: Apache-2.0
 -/
-import SVCore
+import SVLean.Core
 
 /-!
 # Lemmas for proof authors
 
-Facts about SVCore's operations and obligations, for the proofs of generated propositions.
+Facts about SVLean.Core's operations and obligations, for the proofs of generated propositions.
 They are proven here, checked by the kernel, and trusted for nothing: a proof module may use
 them or not.
 
@@ -16,7 +16,7 @@ The common case is a width parameter `w : BitVec 32` (an `int unsigned`) with
 `0 < w.toNat < 2^31`: then `[w-1:0]` has `w.toNat` bits, and so on.
 -/
 
-namespace SVCore
+namespace SVLean.Core
 
 /-! ## 32-bit values read as `int` -/
 
@@ -265,4 +265,4 @@ theorem bv1_cases (x : BitVec 1) : x = 0#1 ∨ x = 1#1 := by
   have : v = 0 ∨ v = 1 := by omega
   rcases this with rfl | rfl <;> simp <;> rfl
 
-end SVCore
+end SVLean.Core

@@ -7,13 +7,13 @@ import Gen.chain
 import Gen.two_drivers
 import Gen.comb_loop
 import Gen.beyond
-import SVCore.Lemmas
+import SVLean.Core.Lemmas
 
 /-! The modules of `sv/generate.sv`: the value of a chain of generated logic does not depend on
 the value its bits have before they settle, its obligations hold, and those of the modules that
 break the rules are false. -/
 
-open SVCore
+open SVLean.Core
 
 /-- The parity of `n`, from its bits. -/
 def parity (n : Nat) : Nat := (List.range 6).foldl (fun s i => (s + (n >>> i)) % 2) 0

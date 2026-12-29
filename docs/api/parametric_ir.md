@@ -1,1 +1,1 @@
-::: sv2lean.parametric_ir
+::: svlean.parametric_ir

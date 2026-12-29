@@ -3,8 +3,8 @@ Copyright 2026 ETH Zurich and University of Bologna.
 Licensed under the Apache License, Version 2.0, see LICENSE for details.
 SPDX-License-Identifier: Apache-2.0
 -/
-import SVCoreTests.BinaryToGray
-import SVCoreTests.Counter
+import SVLeanTests.BinaryToGray
+import SVLeanTests.Counter
 
 /-!
 # Concrete evaluation of the program families
@@ -13,10 +13,10 @@ Each `#guard` evaluates a family at a concrete `Width` and fails the build if it
 This is testing, by compiled evaluation; it proves nothing, and the theorems do not use it.
 -/
 
-namespace SVCoreTests.Eval
+namespace SVLeanTests.Eval
 
 section BinaryToGray
-open SVCoreTests.BinaryToGray
+open SVLeanTests.BinaryToGray
 
 /-- The inputs on which the RTL or the spec (from the undefined initial value `z0`) differs
 from the reflected Gray code `a ^ (a >> 1)`, over all inputs. -/
@@ -41,7 +41,7 @@ def grayMismatches (w z0 : Nat) : List Nat :=
 end BinaryToGray
 
 section Counter
-open SVCoreTests.Counter
+open SVLeanTests.Counter
 
 /-- A deterministic pseudo-random stimulus, with reset asserted in cycle 0. -/
 def stim (seed k : Nat) : Inputs :=
@@ -81,4 +81,4 @@ def counterMismatches (w seed c0 a0 cycles : Nat) : List Nat :=
 
 end Counter
 
-end SVCoreTests.Eval
+end SVLeanTests.Eval

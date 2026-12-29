@@ -1,1 +1,1 @@
-::: sv2lean.objectives
+::: svlean.objectives

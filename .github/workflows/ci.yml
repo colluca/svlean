@@ -2,10 +2,10 @@
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
 
-# The tests of sv2lean, on the pinned Lean toolchain and with Verilator for the differential
-# tests, and its documentation, which is deployed to https://colluca.github.io/sv2lean/ from the
-# main branch. uv installs sv2lean from its lockfile, with Python 3.12 (SV2LEAN_PYTHON in
-# sv2lean.mk).
+# The tests of SVLean, on the pinned Lean toolchain and with Verilator for the differential
+# tests, and its documentation, which is deployed to https://colluca.github.io/svlean/ from the
+# main branch. uv installs SVLean from its lockfile, with Python 3.12 (SVLEAN_PYTHON in
+# svlean.mk).
 
 name: ci
 
@@ -53,10 +53,10 @@ jobs:
           path: lean/.lake
           key: lean-lake-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json', 'lean/**/*.lean') }}
           restore-keys: lean-lake-
-      - name: Build SVCore and ASIClib
-        run: make sv2lean_lean
+      - name: Build SVLean.Core and ASIClib
+        run: make svlean_lean
       - name: Run the tests
-        run: make sv2lean_test
+        run: make svlean_test
 
   docs:
     name: Docs
@@ -71,12 +71,12 @@ jobs:
           cache-dependency-glob: uv.lock
       # Strict: a broken link or reference in the docstrings fails the build.
       - name: Build the docs
-        run: make sv2lean_docs
+        run: make svlean_docs
       - name: Upload the site
         if: github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v5
         with:
-          path: build/sv2lean_docs
+          path: build/svlean_docs
 
   deploy-docs:
     name: Deploy the docs

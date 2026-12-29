@@ -3,7 +3,7 @@ Copyright 2026 ETH Zurich and University of Bologna.
 Licensed under the Apache License, Version 2.0, see LICENSE for details.
 SPDX-License-Identifier: Apache-2.0
 -/
-import SVCore
+import SVLean.Core
 
 /-!
 # `cc_binary_to_gray` as a program family
@@ -11,9 +11,9 @@ import SVCore
 The hand translation, with its widths and legality.
 -/
 
-namespace SVCoreTests.BinaryToGray
+namespace SVLeanTests.BinaryToGray
 
-open SVCore
+open SVLean.Core
 
 /-- `parameter int unsigned Width` -/
 structure Params where
@@ -61,4 +61,4 @@ def spec (p : Params) (a_i z0 : BitVec (aW p)) : BitVec (aW p) :=
     let pos_k := Op.mux mirrored (Op.not (Op.bitRead true a_i k)) (Op.bitRead true a_i k)
     (Op.mux pos_k (Op.not mirrored) mirrored, Op.bitWrite true z_o k pos_k)).2
 
-end SVCoreTests.BinaryToGray
+end SVLeanTests.BinaryToGray

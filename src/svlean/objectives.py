@@ -5,9 +5,9 @@
 
 An objective names a top module (the harness), a kind (`prove`, `cover` or `witness`) and a list
 of roles, as described in [The objectives file](../verification.md#the-objectives-file).
-[`read`][sv2lean.objectives.read] reads the objectives from that file, and
-[`lower`][sv2lean.objectives.lower] states the proposition of an objective about its top
-module. sv2lean knows nothing about what a harness checks, only how to turn its properties into
+[`read`][svlean.objectives.read] reads the objectives from that file, and
+[`lower`][svlean.objectives.lower] states the proposition of an objective about its top
+module. SVLean knows nothing about what a harness checks, only how to turn its properties into
 a proposition.
 """
 
@@ -30,9 +30,9 @@ def read(path):
     return them.
 
     Each objective is returned as a dictionary, with the defaults of omitted fields filled in.
-    Raise a [`TranslationError`][sv2lean.diagnostics.TranslationError] if the file cannot be
+    Raise a [`TranslationError`][svlean.diagnostics.TranslationError] if the file cannot be
     read, is not JSON or does not match the schema. Also raise it if an objective sets
-    `independent`, which the schema describes but sv2lean does not translate, or if a top module
+    `independent`, which the schema describes but SVLean does not translate, or if a top module
     has two objectives of the same kind, since both would get the same Lean name.
     """
     try:
@@ -120,9 +120,9 @@ def lower(top, spec, modules):
     """State the proposition of the objective `spec` about its top module, `top`.
 
     `modules` maps the name of each translated module to its translation, as the lowering
-    ([`lower`][sv2lean.lower]) produces it, and `top` is the translation of the top module.
+    ([`lower`][svlean.lower]) produces it, and `top` is the translation of the top module.
     Return a pair of the Lean text of the objective and its entry in the manifest. The text
-    defines `<kind>_objective`, which [`write`][sv2lean.emit.write] adds to the namespace of
+    defines `<kind>_objective`, which [`write`][svlean.emit.write] adds to the namespace of
     the top module.
 
     After the roles are applied, the remaining properties are split into those that read only
@@ -138,7 +138,7 @@ def lower(top, spec, modules):
     states the well-formedness and definedness obligations of the translation. See [What an
     objective states](../verification.md#what-an-objective-states) for the details.
 
-    Raise a [`TranslationError`][sv2lean.diagnostics.TranslationError] if the top module is
+    Raise a [`TranslationError`][svlean.diagnostics.TranslationError] if the top module is
     sequential, if it or a module it instantiates has a concurrent property, if a prove
     objective has covers, or if a cover or witness objective has no covers in the top module
     itself that are evaluated in a step.

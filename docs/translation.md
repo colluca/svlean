@@ -1,6 +1,6 @@
 # Translation
 
-This page illustrates how sv2lean translates SystemVerilog to Lean.
+This page illustrates how SVLean translates SystemVerilog to Lean.
 It works through an [example](#example), and then describes the rules that the example does not show in full:
 [sizing and signedness](#sizing-and-signedness), the [obligations](#obligations) that the translation introduces, [generate blocks](#generate-blocks) and [packages](#packages). How the tool itself is organized is described in
 [Architecture](architecture.md).
@@ -13,7 +13,7 @@ parameters becomes a family of such functions, one per parameter value. Proofs a
 are statements about `run`, so the translation must make `run` compute what the SV computes.
 
 This section builds one example up in steps, each adding one concept. Until the last step,
-[SVCore IR](#svcore-ir), the Lean is a simplified version of what the tool emits, so that each step
+[SVLean.Core IR](#svleancore-ir), the Lean is a simplified version of what the tool emits, so that each step
 introduces a single concept.
 
 ### A module
@@ -281,12 +281,12 @@ for guarantee). A quantifier extends to the end of the formula, as in Lean:
 - witness: `#!lean ∃ p, SA p ∧ wf p ∧ SG p ∧ (∃ i c, DA p i c ∧ C p i c)`, so that some legal parameter
   value exists, which prove and cover objectives do not require.
 
-### SVCore IR
+### SVLean.Core IR
 
 So far, `run` has applied Lean's `#!lean BitVec` operations directly, as in `#!lean i.a_i &&& i.m_i`. The tool
-does not: it writes each SV operation as an operation of SVCore
-([`SVCore.lean`](../lean/SVCore.lean)), a subset of SV defined in Lean. An SVCore operation is
-a Lean function in the namespace `#!lean SVCore.Op`, and its body is what the operation means:
+does not: it writes each SV operation as an operation of SVLean.Core
+([`SVLean/Core.lean`](../lean/SVLean/Core.lean)), a subset of SV defined in Lean. An SVLean.Core operation is
+a Lean function in the namespace `#!lean SVLean.Core.Op`, and its body is what the operation means:
 
 ```lean
 def Op.and {w : Nat} (x y : BitVec w) : BitVec w :=
@@ -315,20 +315,20 @@ def run (p : Params) (i : Inputs p) : Outputs p :=
   { z_o := z_o_1, hi_o }
 ```
 
-The bound `W-1` is [`#!lean Op.sub`](../lean/SVCore.lean#L101) and [`#!lean Op.const`](../lean/SVCore.lean#L76),
-the `#!sv if` an [`#!lean Op.mux`](../lean/SVCore.lean#L134), and the bit-select an
-[`#!lean Op.slice`](../lean/SVCore.lean#L143). Some SVCore operations have no operator in the SV source,
-but SV applies them implicitly: the width of a range is [`#!lean Op.rangeWidth`](../lean/SVCore.lean#L211),
+The bound `W-1` is [`#!lean Op.sub`](../lean/SVLean/Core.lean#L101) and [`#!lean Op.const`](../lean/SVLean/Core.lean#L76),
+the `#!sv if` an [`#!lean Op.mux`](../lean/SVLean/Core.lean#L134), and the bit-select an
+[`#!lean Op.slice`](../lean/SVLean/Core.lean#L143). Some SVLean.Core operations have no operator in the SV source,
+but SV applies them implicitly: the width of a range is [`#!lean Op.rangeWidth`](../lean/SVLean/Core.lean#L211),
 and the start bit of a select, an offset from the least significant bit, is
-[`#!lean Op.sliceLo`](../lean/SVCore.lean#L215), computed from the bounds of the select and of the
+[`#!lean Op.sliceLo`](../lean/SVLean/Core.lean#L215), computed from the bounds of the select and of the
 declaration.
 
 The translation thus has two steps, which can be reviewed separately. The translator chooses an
-SVCore operation for each SV operation, e.g. [`#!lean Op.and`](../lean/SVCore.lean#L89) for `#!sv a & b`,
-but never states what an operation means. [`SVCore.lean`](../lean/SVCore.lean) does, once for every
+SVLean.Core operation for each SV operation, e.g. [`#!lean Op.and`](../lean/SVLean/Core.lean#L89) for `#!sv a & b`,
+but never states what an operation means. [`SVLean/Core.lean`](../lean/SVLean/Core.lean) does, once for every
 module, and a reviewer can check each operation against the SV standard there. Obligations are
-likewise predicates of SVCore (see [Obligations](#obligations)): for `#!sv z_o[W-1]`, `wf` above
-states [`partSelectOk`](../lean/SVCore.lean#L240), where the [Well-formedness](#well-formedness)
+likewise predicates of SVLean.Core (see [Obligations](#obligations)): for `#!sv z_o[W-1]`, `wf` above
+states [`partSelectOk`](../lean/SVLean/Core.lean#L240), where the [Well-formedness](#well-formedness)
 step states `#!lean 1 ≤ p.W`. The generated Lean is written directly only where it has no meaning of SV:
 `#!lean let`s, tuples, structures, parameter values, and the `run` of a child module.
 
@@ -355,12 +355,12 @@ Selects are translated only on descending ranges (`msb ≥ lsb`). Since bounds a
 the parameters (`#!sv [N-1:0]` is ascending for `N = 0`), the translator does not assume this but
 emits it as an obligation. For `#!sv logic [N-1:0] a`:
 
-- a part-select `#!sv a[W-1:0]` emits [`partSelectOk`](../lean/SVCore.lean#L240), i.e., a check that both ranges are descending and the select lies
+- a part-select `#!sv a[W-1:0]` emits [`partSelectOk`](../lean/SVLean/Core.lean#L240), i.e., a check that both ranges are descending and the select lies
   within the declaration: `N-1 ≥ 0`, `W-1 ≥ 0` and `W-1 ≤ N-1`, so `1 ≤ W ≤ N`. A constant
   bit-select `#!sv a[3]` is the part-select `#!sv a[3:3]`: `N ≥ 1` and `3 ≤ N-1`;
-- a dynamic bit write `#!sv a[sel] = d` emits [`rangeDesc`](../lean/SVCore.lean#L233), i.e., a check that the declared range is
+- a dynamic bit write `#!sv a[sel] = d` emits [`rangeDesc`](../lean/SVLean/Core.lean#L233), i.e., a check that the declared range is
   descending: `N-1 ≥ 0`, so `N ≥ 1`;
-- a dynamic read emits [`rangeDesc`](../lean/SVCore.lean#L233) too, and [`inRange`](../lean/SVCore.lean#L248), i.e., a check that its index selects a
+- a dynamic read emits [`rangeDesc`](../lean/SVLean/Core.lean#L233) too, and [`inRange`](../lean/SVLean/Core.lean#L248), i.e., a check that its index selects a
   bit in every iteration of the loops around it. The read `#!sv a[2*k]` in
   `#!sv for (int k = M-1; k >= 0; k--)` emits `N ≥ 1` and, for every `0 ≤ k < M`, `0 ≤ 2k` and
   `2k ≤ N-1`, so `2k < N`.
@@ -427,14 +427,14 @@ module, so two blocks that declare the same name are not supported.
 ### Loops
 
 A generate loop becomes a loop over the signal that it drives, here
-[`#!lean Op.forUp`](../lean/SVCore.lean#L188): iteration `k` writes bit `k+1` of `x`. A bit that no driver
+[`#!lean Op.forUp`](../lean/SVLean/Core.lean#L188): iteration `k` writes bit `k+1` of `x`. A bit that no driver
 assigns has no value, so the loop starts from a [choice](#procedural-code-and-choices). Unlike an
 assignment in an `#!sv always_comb`, a driver of a bit that does not exist is an error, so each
-driver emits [`inRange`](../lean/SVCore.lean#L248).
+driver emits [`inRange`](../lean/SVLean/Core.lean#L248).
 
 In a loop of an `#!sv always_comb`, iterations run in order and each sees what the previous ones
 wrote. The drivers of a generate loop have no order: they are equations, which hold together once
-the logic has settled. [`#!lean Op.settle`](../lean/SVCore.lean#L202) gives this meaning. It evaluates every driver of the signal at
+the logic has settled. [`#!lean Op.settle`](../lean/SVLean/Core.lean#L202) gives this meaning. It evaluates every driver of the signal at
 once, from the values `x` had before, and repeats this as many times as the signal has bits:
 
 ```lean
@@ -449,7 +449,7 @@ After the first step `x[0]` has its final value, after the second `x[1]`, and so
 value is a choice, i.e., arbitrary, and this makes the translation sound without any argument about
 the number of steps. In the hardware, `x` has some value that satisfies all the equations. If
 `settle` starts from this value, every step leaves it unchanged, so it is one of the values that
-`run` can give (theorem `settle_of_solution` in [`Lemmas.lean`](../lean/SVCore/Lemmas.lean)). What is
+`run` can give (theorem `settle_of_solution` in [`Lemmas.lean`](../lean/SVLean/Core/Lemmas.lean)). What is
 proven for every choice is thus proven for the hardware too.
 
 A signal that its own drivers do not read needs no `settle`, only the loop.
@@ -462,7 +462,7 @@ bits that a driver writes and reads depend on the parameters:
 - **Each bit has one driver.** A function `owner` must exist that gives, for the position of each
   bit, the driver that writes it: a list with the number of the assignment, and the iterations of
   the loops around it. If two drivers write the same bit, no function can give both answers. With
-  [`position`](../lean/SVCore.lean#L259) the position that an index selects:
+  [`position`](../lean/SVLean/Core.lean#L259) the position that an index selects:
 
     ```lean
     ∃ owner : Nat → List Nat,
@@ -510,7 +510,7 @@ def idx_width (n : BitVec 32) : BitVec 32 :=
 end Gen.pkg
 ```
 
-The other items of the package are not translated, and may be of kinds that sv2lean does not
+The other items of the package are not translated, and may be of kinds that SVLean does not
 support, such as structures. The AST of the package, in `ir/<package>.json`, has all of its items,
 and says why an item is not supported.
 

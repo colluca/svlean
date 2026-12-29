@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Write the output of a translation to a directory.
 
-[`write`][sv2lean.emit.write] writes a Lean module for each translated module, which also
+[`write`][svlean.emit.write] writes a Lean module for each translated module, which also
 states the objectives on that module, together with a JSON dump of the AST of each module, the
 source map and the manifest.
 """
@@ -19,18 +19,18 @@ from .manifest import manifest
 def write(out, translator, specs, sources):
     """Write the output of a translation to the directory `out` and return its manifest.
 
-    `translator` is the [`Translator`][sv2lean.lower.Translator] that translated the modules,
-    `specs` are the objectives as [`read`][sv2lean.objectives.read] returns them, and
-    `sources` are the [`Sources`][sv2lean.slang_source.Sources] that were read. The function
+    `translator` is the [`Translator`][svlean.lower.Translator] that translated the modules,
+    `specs` are the objectives as [`read`][svlean.objectives.read] returns them, and
+    `sources` are the [`Sources`][svlean.slang_source.Sources] that were read. The function
     writes these files:
 
     - `Gen/<module>.lean`, the Lean module of each translated module, which also states the
       objectives whose top is that module, and `Gen/<package>.lean`, which holds the items of
       a package that the modules use;
     - `ir/<module>.json` and `ir/<package>.json`, a JSON dump of the AST of each module and of
-      each package (see [`parametric_ir`][sv2lean.parametric_ir]);
+      each package (see [`parametric_ir`][svlean.parametric_ir]);
     - `sourcemap.json`, which gives the source location of each generated Lean definition;
-    - `manifest.json`, the manifest of the translation (see [`manifest`][sv2lean.manifest]).
+    - `manifest.json`, the manifest of the translation (see [`manifest`][svlean.manifest]).
 
     The output is deterministic: identical inputs give identical bytes.
     """

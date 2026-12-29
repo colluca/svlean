@@ -3,7 +3,7 @@ Copyright 2026 ETH Zurich and University of Bologna.
 Licensed under the Apache License, Version 2.0, see LICENSE for details.
 SPDX-License-Identifier: Apache-2.0
 -/
-import SVCore
+import SVLean.Core
 import ASIClib.Machine
 
 /-!
@@ -13,9 +13,9 @@ The hand translation of `fixture_counter` and its spec, with the
 asynchronous reset as a projection of the register in a cycle with `rst_ni` low.
 -/
 
-namespace SVCoreTests.Counter
+namespace SVLeanTests.Counter
 
-open SVCore
+open SVLean.Core
 
 structure Params where
   Width : BitVec 32
@@ -89,4 +89,4 @@ def machine (p : Params)
 def dut (p : Params) := machine p (dutNext p) (dutOut p)
 def spec (p : Params) := machine p (specNext p) (specOut p)
 
-end SVCoreTests.Counter
+end SVLeanTests.Counter

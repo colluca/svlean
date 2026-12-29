@@ -11,8 +11,8 @@ import re
 import pytest
 
 from conftest import GRAY, translate, write_flist
-from sv2lean import cli, objectives
-from sv2lean.diagnostics import INPUT, INVALID, UNSUPPORTED, TranslationError
+from svlean import cli, objectives
+from svlean.diagnostics import INPUT, INVALID, UNSUPPORTED, TranslationError
 
 
 def text_of(tmp_path, sv, top, **kw):

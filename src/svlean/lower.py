@@ -2,18 +2,18 @@
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
 """Translate the AST of each module into a Lean module, built from
-[SVCore](../translation.md#svcore-ir) terms.
+[SVLean.Core](../translation.md#svleancore-ir) terms.
 
-[`Translator`][sv2lean.lower.Translator] translates a top module and the modules it
-instantiates, starting from the AST that the [`Reader`][sv2lean.slang_source.Reader]
-builds for it (its node classes are defined in [`parametric_ir`][sv2lean.parametric_ir]). The
-program of each module is built from the terms of [`svcore`][sv2lean.svcore] and printed as Lean.
+[`Translator`][svlean.lower.Translator] translates a top module and the modules it
+instantiates, starting from the AST that the [`Reader`][svlean.slang_source.Reader]
+builds for it (its node classes are defined in [`parametric_ir`][svlean.parametric_ir]). The
+program of each module is built from the terms of [`core`][svlean.core] and printed as Lean.
 Parameters stay symbolic throughout, so each Lean module describes its SystemVerilog module for
 all parameter values.
 
-The result for each module is a [`ModuleOut`][sv2lean.lower.ModuleOut], which holds the text of
+The result for each module is a [`ModuleOut`][svlean.lower.ModuleOut], which holds the text of
 the Lean module and what the later stages need to know about it, such as its ports, choices and
-properties ([`PropInfo`][sv2lean.lower.PropInfo]). The [Translation](../translation.md) page
+properties ([`PropInfo`][svlean.lower.PropInfo]). The [Translation](../translation.md) page
 describes the translation rules with an example.
 """
 
@@ -22,7 +22,7 @@ import re
 from typing import List, Optional
 
 from . import parametric_ir as ir
-from . import svcore as sc
+from . import core as sc
 from .diagnostics import TranslationError, invalid, unsupported
 
 # The width of an unbased unsized literal such as '1, which takes the width of its context.
@@ -44,7 +44,7 @@ _LEAN_KEYWORDS = {
 # Names the generated namespace of a module uses for its own definitions.
 _RESERVED = {'Params', 'Inputs', 'Choices', 'Outputs', 'Props', 'Result', 'State', 'run', 'wf',
              'next', 'output', 'prop', 'prove_objective', 'cover_objective', 'witness_objective',
-             'p', 'i', 'c', 'SVCore', 'Gen', 'BitVec', 'Nat', 'max', 'Op'}
+             'p', 'i', 'c', 'SVLean', 'Gen', 'BitVec', 'Nat', 'max', 'Op'}
 
 
 def _lean_ident(name):
@@ -80,7 +80,7 @@ class _Names:
 class _SVT:
     """The type of a SystemVerilog value.
 
-    `w` is its width, a width of `svcore` or `_FILL` for an unbased unsized literal, and
+    `w` is its width, a width of `core` or `_FILL` for an unbased unsized literal, and
     `signed` says whether it is signed.
     """
     w: object
@@ -225,7 +225,7 @@ class ModuleOut:
 
     props: List[PropInfo]
     """The properties of the module and of its instances, each a
-    [`PropInfo`][sv2lean.lower.PropInfo]."""
+    [`PropInfo`][svlean.lower.PropInfo]."""
     untranslated: list
     """The concurrent properties of the module, which are listed but not translated."""
     wf: list
@@ -239,7 +239,7 @@ class _Entry:
     """What a name denotes in an expression."""
 
     def __init__(self, term, svt, rng=None, signal=None):
-        """Record that the name reads the `svcore` term `term`, of type `svt` (an `_SVT`).
+        """Record that the name reads the `core` term `term`, of type `svt` (an `_SVT`).
 
         `rng` is the declared packed range of the name, a `_Range`, and `signal` is the
         `_Signal` it reads. Both are None for a name that has none, such as a parameter.
@@ -248,7 +248,7 @@ class _Entry:
 
 
 class _ExprLowering:
-    """Translate SystemVerilog expressions into `svcore` terms, following SystemVerilog's
+    """Translate SystemVerilog expressions into `core` terms, following SystemVerilog's
     sizing rules.
 
     The translator first works out the type of an expression bottom-up, then generates it at
@@ -698,14 +698,14 @@ class _ModuleLowering:
     Parameters stay symbolic. The public parameters of the module become the fields of a
     `Params` structure, of their declared SystemVerilog types (`int unsigned` is `BitVec 32`).
     Every width, bound, loop count and static value is a Lean definition over them, computed
-    with the operations of SVCore, including those that SystemVerilog applies implicitly
+    with the operations of SVLean.Core, including those that SystemVerilog applies implicitly
     (`Op.rangeWidth`, `Op.forDownCount`, ...). Nothing is evaluated at a default value.
     """
 
     def __init__(self, translator, pmod):
         """Prepare the translation of the module whose AST is `pmod`.
 
-        `translator` is the [`Translator`][sv2lean.lower.Translator] that translates the
+        `translator` is the [`Translator`][svlean.lower.Translator] that translates the
         modules that this one instantiates.
         """
         self.tr, self.t = translator, pmod
@@ -1176,7 +1176,7 @@ class _ModuleLowering:
     # The module ----------------------------------------------------------------------------
 
     def lower(self):
-        """Translate the module and return the result as a [`ModuleOut`][sv2lean.lower.ModuleOut].
+        """Translate the module and return the result as a [`ModuleOut`][svlean.lower.ModuleOut].
 
         The translation runs in these steps:
 
@@ -1969,15 +1969,15 @@ class _ModuleLowering:
     def _finish(self, blocks, sequential, registers, clock=None):
         """Put together the text of the Lean module, with `blocks` after the definitions, and
         return the `ModuleOut`."""
-        header = ['/-', 'Generated by sv2lean from `{}` ({}). Do not edit.'.format(self.name,
+        header = ['/-', 'Generated by SVLean from `{}` ({}). Do not edit.'.format(self.name,
                                                                                   self.t.loc), '-/']
-        imports = ['import SVCore'] + ['import {}'.format(self.tr.package(m, None).ns)
-                                       for m in self.packages if self.tr.package(m, None).defs]
+        imports = ['import SVLean.Core'] + ['import {}'.format(self.tr.package(m, None).ns)
+                                            for m in self.packages if self.tr.package(m, None).defs]
         imports += ['import {}'.format(self.tr.module(m, None).lean_module) for m in self.deps]
         parts = ['\n'.join(header), '\n'.join(imports),
                  '-- Generated code: a binding may be unused, e.g. a choice that no output reads.\n'
-                 'set_option linter.unusedVariables false\n\nnamespace {}\n\nopen SVCore'.format(
-                     self.ns), self._params_text()]
+                 'set_option linter.unusedVariables false\n\n'
+                 'namespace {}\n\nopen SVLean.Core'.format(self.ns), self._params_text()]
         parts += [text for _, text, _ in self.defs]
         parts.append(self._wf_text())
         parts += blocks
@@ -2786,22 +2786,22 @@ class _PackageLowering(_ModuleLowering):
 
     def text(self):
         """Return the text of the Lean module of the package."""
-        imports = ['import SVCore'] + ['import {}'.format(self.tr.package(m, None).ns)
-                                       for m in self.packages]
+        imports = ['import SVLean.Core'] + ['import {}'.format(self.tr.package(m, None).ns)
+                                            for m in self.packages]
         return '\n\n'.join([
-            '/-\nGenerated by sv2lean from the package `{}` ({}), of which it holds the items that '
+            '/-\nGenerated by SVLean from the package `{}` ({}), of which it holds the items that '
             'the\ntranslated modules use. Do not edit.\n-/'.format(
                 self.name, self.ast.loc),
-            '\n'.join(imports), 'namespace {}\n\nopen SVCore'.format(self.ns)] +
+            '\n'.join(imports), 'namespace {}\n\nopen SVLean.Core'.format(self.ns)] +
             [text for _, text, _ in self.defs] + ['end {}'.format(self.ns)]) + '\n'
 
 
 class Translator:
-    """Translate a module from the parametric IR to SVCore."""
+    """Translate a module from the parametric IR to SVLean.Core."""
 
     def __init__(self, reader):
         """Create a translator for the modules that `reader`, a
-        [`Reader`][sv2lean.slang_source.Reader], builds the AST of.
+        [`Reader`][svlean.slang_source.Reader], builds the AST of.
         """
         self.reader = reader
         self.done, self.active = {}, []
@@ -2809,7 +2809,7 @@ class Translator:
 
     def module(self, name, loc):
         """Translate the module called `name` and return its
-        [`ModuleOut`][sv2lean.lower.ModuleOut], or return the earlier result if it was
+        [`ModuleOut`][svlean.lower.ModuleOut], or return the earlier result if it was
         already translated.
 
         The modules that it instantiates are translated as well, before it. Each result is

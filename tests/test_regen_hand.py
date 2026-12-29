@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """The translator regenerates the hand translations: the functions it emits for
 `cc_binary_to_gray`, its spec and the counter fixture compile, and Lean proves them equal to
-`SVCoreTests`'s for every parameter value (tests/lean/RegenHand.lean)."""
+`SVLeanTests`'s for every parameter value (tests/lean/RegenHand.lean)."""
 
 from conftest import COUNTER, GRAY, HERE, lean_build, needs_lake, translate
 

@@ -1,1 +1,1 @@
-::: sv2lean.slang_source
+::: svlean.slang_source

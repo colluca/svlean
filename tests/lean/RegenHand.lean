@@ -7,22 +7,22 @@ import Gen.cc_binary_to_gray
 import Gen.cc_binary_to_gray_spec
 import Gen.fixture_counter
 import Gen.fixture_counter_spec
-import SVCoreTests.BinaryToGray
-import SVCoreTests.Counter
+import SVLeanTests.BinaryToGray
+import SVLeanTests.Counter
 
 /-!
 # The translator regenerates the hand translations
 
 `tests/test_regen_hand.py` translates `cc_binary_to_gray`, its spec and the counter fixture
 from their SV sources and builds this module against the result. Each theorem states that a
-generated function is the same as the hand translation (`SVCoreTests`), for
+generated function is the same as the hand translation (`SVLeanTests`), for
 every value of the parameters, every input and every choice; the kernel checks it.
 
 The generated widths are irreducible, so that Lean does not unfold them while it elaborates
 the generated structures; here they are unfolded to compare them with the hand-written ones.
 -/
 
-open SVCore
+open SVLean.Core
 
 attribute [local semireducible] Gen.cc_binary_to_gray.W_a_i Gen.cc_binary_to_gray.W_a_ext
   Gen.cc_binary_to_gray.W_a_ext_sel Gen.cc_binary_to_gray_spec.W_a_i
@@ -31,7 +31,7 @@ attribute [local semireducible] Gen.cc_binary_to_gray.W_a_i Gen.cc_binary_to_gra
 namespace RegenHand
 
 section BinaryToGray
-open SVCoreTests.BinaryToGray
+open SVLeanTests.BinaryToGray
 
 theorem gray_dut (p : Params) (a : BitVec (aW p)) :
     (Gen.cc_binary_to_gray.run ⟨p.Width⟩ ⟨a⟩ ⟨⟩).out.z_o = dut p a := rfl
@@ -42,7 +42,7 @@ theorem gray_spec (p : Params) (a z0 : BitVec (aW p)) :
 end BinaryToGray
 
 section Counter
-open SVCoreTests.Counter
+open SVLeanTests.Counter
 
 theorem counter_next (p : Params) (q : BitVec (qW p)) (r c e : BitVec 1) :
     Gen.fixture_counter.next ⟨p.Width⟩ q r c e =

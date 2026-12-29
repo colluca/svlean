@@ -3,7 +3,7 @@ Copyright 2026 ETH Zurich and University of Bologna.
 Licensed under the Apache License, Version 2.0, see LICENSE for details.
 SPDX-License-Identifier: Apache-2.0
 -/
-import SVCoreTests.BinaryToGray
+import SVLeanTests.BinaryToGray
 
 /-!
 # Proof that the `cc_binary_to_gray` families agree for every legal `Width`
@@ -13,9 +13,9 @@ framework lemmas of the Lean-MLIR version (the loop body's denotation, the loop'
 are definitional here.
 -/
 
-namespace SVCoreTests.BinaryToGray
+namespace SVLeanTests.BinaryToGray
 
-open SVCore
+open SVLean.Core
 
 theorem widths (p : Params) (hp : Legal p) :
     aW p = p.Width.toNat ∧ extW p = p.Width.toNat + 1 ∧ selW p = p.Width.toNat ∧
@@ -98,4 +98,4 @@ theorem conformance (p : Params) (hp : Legal p) (a z0 : BitVec (aW p)) :
 
 theorem legal_nonempty : ∃ p, Legal p := ⟨⟨1#32⟩, by decide⟩
 
-end SVCoreTests.BinaryToGray
+end SVLeanTests.BinaryToGray

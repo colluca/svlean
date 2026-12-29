@@ -4,8 +4,8 @@
 """Parse SystemVerilog sources with slang and build an AST of each module, which keeps its
 parameters, and of each package.
 
-[`Sources`][sv2lean.slang_source.Sources] parses the files into slang's syntax trees and finds
-the modules and packages they declare. [`Reader`][sv2lean.slang_source.Reader] then builds the
+[`Sources`][svlean.slang_source.Sources] parses the files into slang's syntax trees and finds
+the modules and packages they declare. [`Reader`][svlean.slang_source.Reader] then builds the
 AST of a module or a package from its syntax tree.
 """
 
@@ -84,7 +84,7 @@ class Sources:
                                        INVALID)
         # The declared modules and packages, by name. A name declared twice is checked here:
         # slang reports it (DuplicateDefinition) only when it elaborates the design, which
-        # sv2lean never does.
+        # SVLean never does.
         self.modules, self.packages = {}, {}
         for tree in self.trees:
             for member in tree.root.members:
@@ -188,7 +188,7 @@ class Reader:
     slang can also give an AST, but only by elaborating the design, which fixes every
     parameter to a value and so describes one instance of a module. The reader instead
     builds its AST directly from slang's syntax tree, so parameters stay symbolic and the
-    AST describes the module for all parameter values. [`parametric_ir`][sv2lean.parametric_ir]
+    AST describes the module for all parameter values. [`parametric_ir`][svlean.parametric_ir]
     defines the nodes in this AST.
 
     The reader handles every node it is given: a construct it does not support raises a
@@ -197,7 +197,7 @@ class Reader:
 
     def __init__(self, sources):
         """Create a reader for the modules and packages declared in `sources`, of type
-        [`Sources`][sv2lean.slang_source.Sources].
+        [`Sources`][svlean.slang_source.Sources].
         """
         self.src = sources
 
@@ -239,7 +239,7 @@ class Reader:
 
         It has a node for every item of the package. An item that is not supported does not stop
         the translation here, but becomes an
-        [`UnsupportedItem`][sv2lean.parametric_ir.UnsupportedItem], which stops it if the
+        [`UnsupportedItem`][svlean.parametric_ir.UnsupportedItem], which stops it if the
         design uses the item.
         """
         node = self.src.packages[name]
@@ -709,7 +709,7 @@ class Reader:
         Only loops of the forms `for (int k = start; k >= 0; k--) body` and
         `for (int k = 0; k < stop; k++) body` are supported, the second also with an
         `int unsigned k`. The body must not assign `k`, which the
-        [`Translator`][sv2lean.lower.Translator] checks.
+        [`Translator`][svlean.lower.Translator] checks.
         """
         loc = self._loc(s)
         header = '{}; {}; {}'.format(', '.join(_text(i) for i in _items(s.initializers)),

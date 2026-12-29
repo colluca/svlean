@@ -15,7 +15,7 @@ import re
 from pathlib import Path
 
 # The link to the repository's files on GitHub.
-_REPO = "https://github.com/colluca/sv2lean"
+_REPO = "https://github.com/colluca/svlean"
 _BRANCH = "main"
 
 # An inline Markdown link `[text](target)`, with a target that is not a URL or an anchor.

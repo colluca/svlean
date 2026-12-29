@@ -1,13 +1,13 @@
 # Tests
 
 ```sh
-make sv2lean_test                # installs sv2lean and builds its Lean package first
+make svlean_test                # installs SVLean and builds its Lean package first
 ```
 
 - [`tests/test_translate.py`](../tests/test_translate.py): unit tests of sizing, obligations, choices, instances,
   objectives, reproducibility, the command line, and refused constructs with their locations.
 - [`tests/test_regen_hand.py`](../tests/test_regen_hand.py): the translator's programs for `cc_binary_to_gray`, its spec and
-  a counter fixture are proven equal, by `rfl`, to the hand translations in [`SVCoreTests`](../lean/SVCoreTests)
+  a counter fixture are proven equal, by `rfl`, to the hand translations in [`SVLeanTests`](../lean/SVLeanTests)
   ([`tests/lean/RegenHand.lean`](../tests/lean/RegenHand.lean)).
 - [`tests/test_validation.py`](../tests/test_validation.py): independently of the proofs, on `cc_binary_to_gray`:
   - the generated widths equal slang's elaborated widths, inside and outside the legal domain;

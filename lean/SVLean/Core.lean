@@ -5,16 +5,16 @@ SPDX-License-Identifier: Apache-2.0
 -/
 
 /-!
-# SVCore: SV's operations, and their meaning in Lean
+# SVLean.Core: SV's operations, and their meaning in Lean
 
-SVCore is a subset of SystemVerilog defined in Lean. Its operations are SV's operations
-on two-state packed vectors, one Lean function each, in the namespace `SVCore.Op`; the body of
+SVLean.Core is a subset of SystemVerilog defined in Lean. Its operations are SV's operations
+on two-state packed vectors, one Lean function each, in the namespace `SVLean.Core.Op`; the body of
 each function is the meaning of the operation, a Lean term over `BitVec`. Most have an operator
 in the source (`&`, `?:`, a select); a few SV applies implicitly, such as the width of a
-declared range. sv2lean writes every
+declared range. SVLean writes every
 SV operation as one of these, never as a Lean term of its own, so the translation has two
-separate steps that can be checked separately: sv2lean chooses the operations (SV to SVCore),
-and this file says what they mean (SVCore to Lean).
+separate steps that can be checked separately: SVLean chooses the operations (SV to SVLean.Core),
+and this file says what they mean (SVLean.Core to Lean).
 
 A translated module is a Lean function `run` from the values of its inputs to the values of its
 outputs, a family of such functions over its parameters. Besides the operations, it is made of
@@ -24,13 +24,13 @@ a field of `Params`, and an instance is the `run` of the child applied to its pa
 inputs and choices.
 
 Every width is an explicit `Nat`, and every change of width is an explicit `resize` or
-`sresize`: sv2lean computes SV's expression sizing and emits it.
+`sresize`: SVLean computes SV's expression sizing and emits it.
 
 This file is the trusted semantics of the translations: the operations, and at the end the
 obligations under which they mean what SV means.
 -/
 
-namespace SVCore
+namespace SVLean.Core
 
 /-- The bit position that index `i` (of `iw` bits, signed or not) selects, if it is one. -/
 def indexPos (iw : Nat) (signed : Bool) (i : BitVec iw) : Option Nat :=
@@ -138,7 +138,7 @@ def clog2 {w : Nat} (x : BitVec w) : BitVec 32 :=
 @[simp] def concat {w v : Nat} (hi : BitVec w) (lo : BitVec v) : BitVec (w + v) := hi ++ lo
 
 /-- The static part-select `x[lo +: len]`, offsets from the least significant bit. Bits beyond
-`x` read as 0; sv2lean emits it with a well-formedness obligation (`partSelectOk`) that rules
+`x` read as 0; SVLean emits it with a well-formedness obligation (`partSelectOk`) that rules
 that out for every legal parameter value. -/
 @[simp] def slice {w : Nat} (lo len : Nat) (x : BitVec w) : BitVec len := x.extractLsb' lo len
 
@@ -146,7 +146,7 @@ that out for every legal parameter value. -/
 @[simp] def replicate {w : Nat} (n : Nat) (x : BitVec w) : BitVec (w * n) := x.replicate n
 
 /-- `x[i]` for a dynamic index `i`, signed or not. SV reads `X` out of range; this reads 0,
-and sv2lean emits a definedness obligation (`inRange`) for every dynamic read, so that the
+and SVLean emits a definedness obligation (`inRange`) for every dynamic read, so that the
 value read out of range never matters. -/
 def bitRead {w iw : Nat} (signed : Bool) (x : BitVec w) (i : BitVec iw) : BitVec 1 :=
   match indexPos iw signed i with
@@ -161,7 +161,7 @@ def bitWrite {w iw : Nat} (signed : Bool) (x : BitVec w) (i : BitVec iw) (b : Bi
   | none => x
 
 /-- `x[i]`, an element of `w` bits of the packed array `x`, for a dynamic index `i`, signed or
-not. Out of range it reads 0 where SV reads `X`: as for `bitRead`, sv2lean emits an obligation
+not. Out of range it reads 0 where SV reads `X`: as for `bitRead`, SVLean emits an obligation
 (`inRange`) that rules that out. -/
 def elemRead {n iw : Nat} (w : Nat) (signed : Bool) (x : BitVec n) (i : BitVec iw) : BitVec w :=
   match indexPos iw signed i with
@@ -177,13 +177,13 @@ def elemWrite {n w iw : Nat} (signed : Bool) (x : BitVec n) (i : BitVec iw) (v :
   | none => x
 
 /-- The loop `for (int k = n - 1; k >= 0; k--) state = body(k, state)`, from `init`. `k` is an
-SV `int` (32 bits); `n` is a static `Nat` that sv2lean computes from the loop's bounds
+SV `int` (32 bits); `n` is a static `Nat` that SVLean computes from the loop's bounds
 (`forDownCount`), so it never exceeds `2^31` and `k` is exact. -/
 def forDown {α : Type} (n : Nat) (init : α) (body : BitVec 32 → α → α) : α :=
   forDownLoop (fun k s => body (BitVec.ofNat 32 k) s) n init
 
 /-- The loop `for (int k = 0; k < n; k++) state = body(k, state)`, from `init`. `k` is 32 bits
-wide, signed or not; `n` is a static `Nat` that sv2lean computes from the loop's bound
+wide, signed or not; `n` is a static `Nat` that SVLean computes from the loop's bound
 (`forUpCount`), so it never exceeds `2^32` and `k` is exact. -/
 def forUp {α : Type} (n : Nat) (init : α) (body : BitVec 32 → α → α) : α :=
   forUpLoop (fun k s => body (BitVec.ofNat 32 k) s) n init
@@ -193,10 +193,10 @@ element, such as the nodes of a tree, where each node reads its children.
 
 SV gives such signals no order of evaluation, only equations: `x = drive x`, where `drive x`
 has every driven bit as its driver computes it from `x`, and every other bit as in `x`. `settle`
-evaluates all the drivers at once, `n` times, starting from `init`. sv2lean makes `init` a
+evaluates all the drivers at once, `n` times, starting from `init`. SVLean makes `init` a
 choice, i.e. an arbitrary value, so what is proven for every choice holds for every solution of
 the equations, whatever `n` is: a solution `x` is what `settle` gives from `init = x`
-(`SVCore.settle_of_solution`). `n` is the number of bits or elements of the signals, which is
+(`SVLean.Core.settle_of_solution`). `n` is the number of bits or elements of the signals, which is
 enough for a design without combinational loops to reach its solution. That it has none, and
 that no bit has two drivers, are obligations. -/
 def settle {α : Type} (n : Nat) (init : α) (drive : α → α) : α := iterate drive n init
@@ -205,7 +205,7 @@ def settle {α : Type} (n : Nat) (init : α) (drive : α → α) : α := iterate
 
 SV applies these without an operator in the source: they give the width of a declared range,
 the bit a select starts at, and the iterations of a loop. slang reads the bounds of a range as
-signed 32-bit values; sv2lean accepts only 32-bit bound expressions. -/
+signed 32-bit values; SVLean accepts only 32-bit bound expressions. -/
 
 /-- The number of bits of the range `[msb:lsb]`. -/
 def rangeWidth (msb lsb : BitVec 32) : Nat := (msb.toInt - lsb.toInt).natAbs + 1
@@ -225,11 +225,11 @@ end Op
 
 /-! ## Obligations
 
-The conditions under which the operations mean what SV means: sv2lean emits them as the
+The conditions under which the operations mean what SV means: SVLean emits them as the
 well-formedness and definedness obligations of a module, which make up its `wf`. -/
 
 /-- The range `[msb:lsb]` is descending (`msb ≥ lsb`): bit `i` is at position `i - lsb`.
-sv2lean translates selects of descending ranges only, and emits this as an obligation. -/
+SVLean translates selects of descending ranges only, and emits this as an obligation. -/
 def rangeDesc (msb lsb : BitVec 32) : Prop := lsb.toInt ≤ msb.toInt
 
 instance (msb lsb : BitVec 32) : Decidable (rangeDesc msb lsb) := by
@@ -258,4 +258,4 @@ generated logic has one driver per bit or element, and no combinational loop, na
 elements by it. -/
 def position {iw : Nat} (signed : Bool) (i : BitVec iw) : Nat := (indexPos iw signed i).getD 0
 
-end SVCore
+end SVLean.Core

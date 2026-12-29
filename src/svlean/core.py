@@ -1,28 +1,28 @@
 # Copyright 2026 ETH Zurich and University of Bologna.
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
-"""Represent SVCore programs in Python, and print them as Lean.
+"""Represent SVLean.Core programs in Python, and print them as Lean.
 
-SVCore is a subset of SystemVerilog defined in Lean. Its operations are operations of
+SVLean.Core is a subset of SystemVerilog defined in Lean. Its operations are operations of
 SystemVerilog, such as `&`, `?:` or a part-select, and each is a Lean function whose body
 states what the operation means. The functions are defined once, in
-[`SVCore.lean`](https://github.com/colluca/sv2lean/blob/main/lean/SVCore.lean),
+[`SVLean/Core.lean`](https://github.com/colluca/svlean/blob/main/lean/SVLean/Core.lean),
 and every translated module is written with them. This splits the translation into two steps
-that can be reviewed separately: the [`Translator`][sv2lean.lower.Translator] only chooses an
-SVCore operation for each SystemVerilog operation, and `SVCore.lean` alone says what the
-operations mean. The [SVCore IR](../translation.md#svcore-ir) section of the
+that can be reviewed separately: the [`Translator`][svlean.lower.Translator] only chooses an
+SVLean.Core operation for each SystemVerilog operation, and `SVLean/Core.lean` alone says what the
+operations mean. The [SVLean.Core IR](../translation.md#svleancore-ir) section of the
 [Translation](../translation.md) page explains this with an example.
 
-The classes in this module are the terms of an SVCore program. Most are operations, such as
-[`Op2`][sv2lean.svcore.Op2], [`Mux`][sv2lean.svcore.Mux] or [`Slice`][sv2lean.svcore.Slice].
+The classes in this module are the terms of an SVLean.Core program. Most are operations, such as
+[`Op2`][svlean.core.Op2], [`Mux`][svlean.core.Mux] or [`Slice`][svlean.core.Slice].
 The others are plain Lean constructs that hold the operations together and carry no meaning of
-their own, such as a `let` ([`Let`][sv2lean.svcore.Let]), a structure
-([`Mk`][sv2lean.svcore.Mk]) or the call of a child module ([`Call`][sv2lean.svcore.Call]).
-Widths are Lean terms that may depend on the parameters, such as [`WNum`][sv2lean.svcore.WNum]
-and [`WRef`][sv2lean.svcore.WRef]. Every width and every type, such as
-[`TBv`][sv2lean.svcore.TBv], returns its Lean text from its method `lean`.
+their own, such as a `let` ([`Let`][svlean.core.Let]), a structure
+([`Mk`][svlean.core.Mk]) or the call of a child module ([`Call`][svlean.core.Call]).
+Widths are Lean terms that may depend on the parameters, such as [`WNum`][svlean.core.WNum]
+and [`WRef`][svlean.core.WRef]. Every width and every type, such as
+[`TBv`][svlean.core.TBv], returns its Lean text from its method `lean`.
 
-[`program`][sv2lean.svcore.program] prints a program as Lean, and [`dce`][sv2lean.svcore.dce]
+[`program`][svlean.core.program] prints a program as Lean, and [`dce`][svlean.core.dce]
 removes the bindings of a program that nothing reads.
 """
 
@@ -167,7 +167,7 @@ def _vt_atom(t):
 def tuple_type(types):
     """Return the type of a tuple whose elements have the given `types`.
 
-    The tuple is nested to the right, as in [`tuple_term`][sv2lean.svcore.tuple_term]. A
+    The tuple is nested to the right, as in [`tuple_term`][svlean.core.tuple_term]. A
     single type is returned as is, and an empty list gives the type of the empty tuple.
     """
     if not types:
@@ -180,12 +180,12 @@ def tuple_type(types):
 # Terms --------------------------------------------------------------------------------------
 
 class Term:
-    """The base class of the terms of an SVCore program.
+    """The base class of the terms of an SVLean.Core program.
 
-    Every term has a type in its attribute `ty`, such as a [`TBv`][sv2lean.svcore.TBv] for a
-    bit vector or a [`TNamed`][sv2lean.svcore.TNamed] for a Lean structure. Most terms compute
-    their type from their fields: a [`Concat`][sv2lean.svcore.Concat] is as wide as its two
-    operands together, and a [`Let`][sv2lean.svcore.Let] has the type of its body.
+    Every term has a type in its attribute `ty`, such as a [`TBv`][svlean.core.TBv] for a
+    bit vector or a [`TNamed`][svlean.core.TNamed] for a Lean structure. Most terms compute
+    their type from their fields: a [`Concat`][svlean.core.Concat] is as wide as its two
+    operands together, and a [`Let`][svlean.core.Let] has the type of its body.
     """
     ty = None
 
@@ -194,7 +194,7 @@ class Term:
 class Var(Term):
     """A variable called `name`, of type `ty`.
 
-    A variable is bound by a [`Let`][sv2lean.svcore.Let] or a loop, or it is an input of the
+    A variable is bound by a [`Let`][svlean.core.Let] or a loop, or it is an input of the
     program.
     """
     name: str
@@ -260,9 +260,9 @@ class Resize(Term):
 
 @dataclasses.dataclass(eq=False)
 class Op1(Term):
-    """A unary SVCore operation on the operand `x`.
+    """A unary SVLean.Core operation on the operand `x`.
 
-    The operation `op` is the name of its function in `SVCore.Op`. Currently it is always
+    The operation `op` is the name of its function in `SVLean.Core.Op`. Currently it is always
     `not`.
     """
     op: str
@@ -278,9 +278,9 @@ _CMP = ('eq', 'ult', 'ule', 'slt', 'sle')
 
 @dataclasses.dataclass(eq=False)
 class Op2(Term):
-    """A binary SVCore operation on the operands `x` and `y`, which have the same width.
+    """A binary SVLean.Core operation on the operands `x` and `y`, which have the same width.
 
-    The operation `op` is the name of its function in `SVCore.Op`, e.g., `and`, `or`,
+    The operation `op` is the name of its function in `SVLean.Core.Op`, e.g., `and`, `or`,
     `xor`, `add`, `sub`, `mul`, `eq`, `ult`, `ule`, `slt` and `sle`. A
     comparison returns one bit, and the other operations return a value of the width of the
     operands.
@@ -529,7 +529,7 @@ class ForDown(Term):
 
 @dataclasses.dataclass(eq=False)
 class ForUp(ForDown):
-    """A loop like [`ForDown`][sv2lean.svcore.ForDown], whose index counts up from 0 to
+    """A loop like [`ForDown`][svlean.core.ForDown], whose index counts up from 0 to
     `n - 1`."""
 
 
@@ -557,7 +557,7 @@ class Call(Term):
 
     `run` is the Lean name of that function, such as `Gen.cc_binary_to_gray.run`, and
     `params` is the text of a Lean term for the parameters of the child. The call applies
-    `run` to `params` and to the [`Var`][sv2lean.svcore.Var] terms in `inputs` and in
+    `run` to `params` and to the [`Var`][svlean.core.Var] terms in `inputs` and in
     `choices`, which are the inputs of the child and the values that its SV source leaves
     undefined (see [choices](../translation.md#procedural-code-and-choices)). `ty` is the
     type of the result.
@@ -586,7 +586,7 @@ def project(t, n, i):
     """Return the term for element `i` of the tuple `t`, which has `n` elements.
 
     The tuple must be nested to the right, as built by
-    [`tuple_term`][sv2lean.svcore.tuple_term].
+    [`tuple_term`][svlean.core.tuple_term].
     """
     for _ in range(i):
         t = _Snd(t)
@@ -603,12 +603,13 @@ def width(t):
 def program(t, names=None, indent=0):
     """Print the term `t` as Lean, and return the text.
 
-    Each SVCore operation is printed as the `SVCore.Op` function that defines it, in
-    [`SVCore.lean`](https://github.com/colluca/sv2lean/blob/main/lean/SVCore.lean).
+    Each SVLean.Core operation is printed as the `SVLean.Core.Op` function that defines it, in
+    [`SVLean/Core.lean`](https://github.com/colluca/svlean/blob/main/lean/SVLean/Core.lean).
     The rest is printed with Lean's own constructs, which are a `let` per binding on a line of
     its own, tuples, structures, and the `run` of a child module. The printer gives no meaning
     to an operation, it only names it. The implementation in
-    [`SVCore.lean`](https://github.com/colluca/sv2lean/blob/main/lean/SVCore.lean) denotes its meaning.
+    [`SVLean/Core.lean`](https://github.com/colluca/svlean/blob/main/lean/SVLean/Core.lean)
+    denotes its meaning.
 
     `names` maps the variables that `t` reads but does not bind, such as the inputs and choices
     of a module, to the Lean terms printed in their place. In a module's `run`, for example, the
@@ -625,7 +626,7 @@ def program(t, names=None, indent=0):
 
 def _r(t, n, ind):
     """Return the Lean text of the term `t`, with the names `n` and the indentation `ind` that
-    [`program`][sv2lean.svcore.program] takes.
+    [`program`][svlean.core.program] takes.
     """
     if isinstance(t, Var):
         return n.get(t.name, t.name)

@@ -3,12 +3,12 @@
 # SPDX-License-Identifier: Apache-2.0
 """Command-line interface.
 
-    sv2lean translate --flist sources.f --top cc_binary_to_gray --out build/sv2lean
-    sv2lean translate --flist sources.f --objectives objectives.json --out build/sv2lean
-    sv2lean lean-path
+    svlean translate --flist sources.f --top cc_binary_to_gray --out build/svlean
+    svlean translate --flist sources.f --objectives objectives.json --out build/svlean
+    svlean lean-path
 
-`translate` is the default command: `sv2lean --flist sources.f --top ... --out ...` is the same
-as `sv2lean translate --flist sources.f --top ... --out ...`.
+`translate` is the default command: `svlean --flist sources.f --top ... --out ...` is the same
+as `svlean translate --flist sources.f --top ... --out ...`.
 
 A translation reads the sources with slang's driver (the command file `-F`, defines, etc.),
 translates each top module and every module it instantiates, and
@@ -56,20 +56,20 @@ def translate(args):
         man = emit.write(out, tr, specs, sources)
     except TranslationError as e:
         (out / 'diagnostics.json').write_text(json.dumps([e.to_dict()], indent=1) + '\n')
-        sys.stderr.write('sv2lean: {}\n'.format(e))
+        sys.stderr.write('svlean: {}\n'.format(e))
         return 1
     (out / 'diagnostics.json').write_text('[]\n')
-    print('sv2lean: translated {} into {}'.format(', '.join(m['name'] for m in man['modules']),
+    print('svlean: translated {} into {}'.format(', '.join(m['name'] for m in man['modules']),
                                                   out))
     return 0
 
 
 def build_parser():
-    """Build the argument parser for the `sv2lean` command and its subcommands.
+    """Build the argument parser for the `svlean` command and its subcommands.
     """
-    ap = argparse.ArgumentParser(prog='sv2lean', description=__doc__,
+    ap = argparse.ArgumentParser(prog='svlean', description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--version', action='version', version='sv2lean ' + __version__)
+    ap.add_argument('--version', action='version', version='svlean ' + __version__)
     sub = ap.add_subparsers(dest='cmd')
     sub.required = True
     t = sub.add_parser('translate', help='translate SV modules into Lean')
@@ -85,7 +85,7 @@ def build_parser():
     t.add_argument('--base', help='directory that source locations are relative to')
     t.add_argument('--out', required=True, help='output directory (replaced)')
     t.set_defaults(func=translate)
-    p = sub.add_parser('lean-path', help="print the directory of sv2lean's Lean library")
+    p = sub.add_parser('lean-path', help="print the directory of SVLean's Lean library")
     p.set_defaults(func=lambda a: print(LEAN_DIR) or 0)
     return ap
 
@@ -94,11 +94,11 @@ COMMANDS = ('translate', 'lean-path')
 
 
 def main(argv=None):
-    """Entry point of the `sv2lean` command.
+    """Entry point of the `svlean` command.
 
     Parses the command line and runs the chosen
     subcommand. If the first argument is not a subcommand, `translate` is assumed, so
-    `sv2lean --top x --out y` works like `sv2lean translate --top x --out y`.
+    `svlean --top x --out y` works like `svlean translate --top x --out y`.
 
     Returns the exit status.
     """

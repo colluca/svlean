@@ -1,1 +1,1 @@
-::: sv2lean.diagnostics
+::: svlean.diagnostics

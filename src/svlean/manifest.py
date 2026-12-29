@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Build the manifest of a translation, which records its inputs and outputs.
 
-[`manifest`][sv2lean.manifest.manifest] builds the manifest, which `sv2lean translate` writes
+[`manifest`][svlean.manifest.manifest] builds the manifest, which `svlean translate` writes
 to `manifest.json` in the output directory.
 """
 
@@ -12,10 +12,10 @@ from pathlib import Path
 
 from . import __version__
 
-# sv2lean's Lean library, whose SVCore gives the generated programs their meaning.
+# SVLean's Lean library, whose SVLean.Core gives the generated programs their meaning.
 LEAN_DIR = Path(__file__).resolve().parents[2] / 'lean'
 # The files of the Lean library that define the semantics, relative to LEAN_DIR.
-_SEMANTICS = ['SVCore.lean']
+_SEMANTICS = ['SVLean/Core.lean']
 
 
 def _sha256(text_or_bytes):
@@ -43,15 +43,15 @@ def _desc(ref):
 def manifest(modules, packages, objectives, sources, files):
     """Build the manifest of a translation and return it as a dictionary, ready for JSON.
 
-    `modules` are the translated modules, as the lowering ([`lower`][sv2lean.lower]) produces
+    `modules` are the translated modules, as the lowering ([`lower`][svlean.lower]) produces
     them, `packages` are the translated packages, and `objectives` are the manifest entries of the objectives, as
-    [`objectives.lower`][sv2lean.objectives.lower] returns them. `sources` are the
-    [`Sources`][sv2lean.slang_source.Sources] that were read, and `files` maps the path of each
+    [`objectives.lower`][svlean.objectives.lower] returns them. `sources` are the
+    [`Sources`][svlean.slang_source.Sources] that were read, and `files` maps the path of each
     output file to its contents. The manifest records:
 
     - what was read: the input files, including those included by others, with their SHA-256
       hashes, and the command line, including the defines;
-    - with which semantics: the hashes of the Lean files that define it (`SVCore.lean`) and the
+    - with which semantics: the hashes of the Lean files that define it (`SVLean/Core.lean`) and the
       Lean toolchain;
     - what was produced: each translated module with its parameters, ports, choices,
       registers, properties and obligations, the items of each package that they use, the
@@ -93,7 +93,7 @@ def manifest(modules, packages, objectives, sources, files):
             'instantiates': m.deps, 'packages': m.packages,
         })
     return {
-        'tool': 'sv2lean', 'version': __version__,
+        'tool': 'svlean', 'version': __version__,
         'semantics': _semantics(),
         'inputs': {'command': sources.args, 'files': inputs},
         'modules': mods,

@@ -1,7 +1,7 @@
 # Copyright 2026 ETH Zurich and University of Bologna.
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
-"""Shared helpers of the sv2lean tests.
+"""Shared helpers of the SVLean tests.
 
 `translate` runs the translator on SV text in a temporary directory. The Lean tests need
 `lake` (elan's, on PATH or in ~/.elan/bin) and a built `lean/` package (`lake build` there);
@@ -15,13 +15,13 @@ from pathlib import Path
 
 import pytest
 
-from sv2lean import emit, objectives
-from sv2lean.lower import Translator
-from sv2lean.slang_source import Reader, Sources
+from svlean import emit, objectives
+from svlean.lower import Translator
+from svlean.slang_source import Reader, Sources
 
 HERE = Path(__file__).resolve().parent
-SV2LEAN = HERE.parent
-LEAN = SV2LEAN / 'lean'
+SVLEAN = HERE.parent
+LEAN = SVLEAN / 'lean'
 
 # The sources of the fixture IPs, RTL and spec.
 FIXTURES = HERE / 'fixtures'
@@ -62,7 +62,7 @@ def translate(tmp_path, sources, tops, specs=(), files=(), out=None):
     """Translate the SV texts `sources` ({file name: text}) and `files`; returns
     (translator, manifest, output directory)."""
     paths = write_sources(tmp_path, sources) + [Path(f) for f in files]
-    src = Sources(write_flist(tmp_path, paths), defines=['SYNTHESIS'], base=SV2LEAN)
+    src = Sources(write_flist(tmp_path, paths), defines=['SYNTHESIS'], base=SVLEAN)
     tr = Translator(Reader(src))
     spec_path = tmp_path / 'objectives.json'
     spec_path.write_text(json.dumps(list(specs)))
@@ -76,7 +76,7 @@ def translate(tmp_path, sources, tops, specs=(), files=(), out=None):
 
 def lean_build(workdir, gen_dirs, extra, timeout=900):
     """Build the generated modules of `gen_dirs` and the Lean files `extra` against the
-    sv2lean package; returns (returncode, output)."""
+    svlean package; returns (returncode, output)."""
     workdir.mkdir(parents=True, exist_ok=True)
     (workdir / 'Gen').mkdir(exist_ok=True)
     for d in gen_dirs:
@@ -88,9 +88,9 @@ def lean_build(workdir, gen_dirs, extra, timeout=900):
         shutil.copy(str(f), str(workdir / Path(f).name))
         roots.append(Path(f).stem)
     (workdir / 'lakefile.toml').write_text('\n'.join([
-        'name = "sv2lean_test"',
+        'name = "svlean_test"',
         'defaultTargets = ["Gen", "Tests"]',
-        '[[require]]', 'name = "sv2lean"', 'path = "{}"'.format(LEAN),
+        '[[require]]', 'name = "svlean"', 'path = "{}"'.format(LEAN),
         '[[require]]', 'name = "asiclib"',
         'path = "{}"'.format(LEAN / '.lake' / 'packages' / 'asiclib'),
         '[[lean_lib]]', 'name = "Gen"', 'globs = ["Gen.+"]', 'roots = []',

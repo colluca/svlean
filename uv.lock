@@ -810,7 +810,7 @@ wheels = [
 ]
 
 [[package]]
-name = "sv2lean"
+name = "svlean"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
@@ -830,7 +830,7 @@ test = [
 
 [package.dev-dependencies]
 dev = [
-    { name = "sv2lean", extra = ["docs", "test"] },
+    { name = "svlean", extra = ["docs", "test"] },
 ]
 
 [package.metadata]
@@ -845,7 +845,7 @@ requires-dist = [
 provides-extras = ["test", "docs"]
 
 [package.metadata.requires-dev]
-dev = [{ name = "sv2lean", extras = ["docs", "test"] }]
+dev = [{ name = "svlean", extras = ["docs", "test"] }]
 
 [[package]]
 name = "tzdata"
