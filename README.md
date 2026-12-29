@@ -19,11 +19,6 @@ sv2lean is under development: it has no releases yet, and anything may change.
 It translates a [subset of SystemVerilog](https://colluca.github.io/sv2lean/subset/), and rejects everything else.
 The translator itself is not verified, but [tested](https://colluca.github.io/sv2lean/tests/) against other tools.
 
-## Use of AI
-
-sv2lean is written with the help of AI (Claude Code), and reviewed by its author.
-The commits that AI contributed to name it as a co-author.
-
 ## License
 
 sv2lean is released under the [Solderpad Hardware License 0.51](LICENSE).
