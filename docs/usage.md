@@ -1,14 +1,25 @@
 # Usage
 
-Requirements: [uv](https://docs.astral.sh/uv/), which installs SVLean with Python 3.12 and the
-dependencies locked in [`uv.lock`](../uv.lock), and elan for the Lean toolchain (pinned in
-[`lean/lean-toolchain`](../lean/lean-toolchain)).
+## Installation
+
+Install SVLean from [PyPI](https://pypi.org/project/svlean/), and build its Lean library once, with Lake from [elan](https://github.com/leanprover/elan):
+
+```sh
+pip install svlean
+(cd "$(svlean lean-path)" && lake build)   # SVLean.Core and ASIClib
+```
+
+To work on SVLean itself, install it from its repository with [uv](https://docs.astral.sh/uv/), which uses the dependencies locked in [`uv.lock`](../uv.lock):
 
 ```sh
 uv sync --extra test             # in the root of the repository, creates .venv
 source .venv/bin/activate
-(cd lean && lake build)          # SVLean.Core and ASIClib
+(cd lean && lake build)
+```
 
+## Translating a design
+
+```sh
 # Translate a top module and everything it instantiates
 svlean translate --flist build/formal.flist -D SYNTHESIS --top cc_binary_to_gray --out out/
 
