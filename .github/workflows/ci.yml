@@ -71,7 +71,7 @@ jobs:
           cache-dependency-glob: uv.lock
       # Strict: a broken link or reference in the docstrings fails the build.
       - name: Build the docs
-        run: make sv2lean_docs SV2LEAN_DOCS_LOCAL=0
+        run: make sv2lean_docs
       - name: Upload the site
         if: github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v5

@@ -37,8 +37,7 @@ sv2lean_test: $(SV2LEAN_VENV)/installed sv2lean_lean
 	cd $(SV2LEAN_DIR) && PATH="$(SV2LEAN_VENV)/bin:$$PATH" $(SV2LEAN_VENV)/bin/pytest
 
 # The documentation (mkdocs.yml): the README and the reference of the Python package,
-# generated from the docstrings, in $(SV2LEAN_BUILDDIR)/sv2lean_docs. Its links to files go to
-# copies of them in the site; with SV2LEAN_DOCS_LOCAL=0, to GitHub instead.
+# generated from the docstrings, in $(SV2LEAN_BUILDDIR)/sv2lean_docs.
 $(SV2LEAN_VENV)/docs-installed: $(SV2LEAN_VENV)/installed
 	$(SV2LEAN_SYNC) --extra test --extra docs
 	touch $@
