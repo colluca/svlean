@@ -1,6 +1,6 @@
 # Copyright 2026 ETH Zurich and University of Bologna.
-# Solderpad Hardware License, Version 0.51, see LICENSE for details.
-# SPDX-License-Identifier: SHL-0.51
+# Licensed under the Apache License, Version 2.0, see LICENSE for details.
+# SPDX-License-Identifier: Apache-2.0
 
 # Make targets of sv2lean itself, for a Makefile to include: its installation, its Lean
 # package, its tests and its documentation. Nothing here knows the designs it translates.

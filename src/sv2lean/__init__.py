@@ -1,6 +1,6 @@
 # Copyright 2026 ETH Zurich and University of Bologna.
-# Solderpad Hardware License, Version 0.51, see LICENSE for details.
-# SPDX-License-Identifier: SHL-0.51
+# Licensed under the Apache License, Version 2.0, see LICENSE for details.
+# SPDX-License-Identifier: Apache-2.0
 """sv2lean: translate parametric SystemVerilog into Lean programs and the propositions to prove.
 
 Parameters stay free: a module becomes a family of Lean functions indexed by its parameters,

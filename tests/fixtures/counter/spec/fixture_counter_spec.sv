@@ -1,6 +1,6 @@
 // Copyright 2026 ETH Zurich and University of Bologna.
-// Solderpad Hardware License, Version 0.51, see LICENSE for details.
-// SPDX-License-Identifier: SHL-0.51
+// Licensed under the Apache License, Version 2.0, see LICENSE for details.
+// SPDX-License-Identifier: Apache-2.0
 
 // Executable spec of fixture_counter: the count, modulo 2**Width.
 module fixture_counter_spec #(

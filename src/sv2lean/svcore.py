@@ -1,6 +1,6 @@
 # Copyright 2026 ETH Zurich and University of Bologna.
-# Solderpad Hardware License, Version 0.51, see LICENSE for details.
-# SPDX-License-Identifier: SHL-0.51
+# Licensed under the Apache License, Version 2.0, see LICENSE for details.
+# SPDX-License-Identifier: Apache-2.0
 """Represent SVCore programs in Python, and print them as Lean.
 
 SVCore is a subset of SystemVerilog defined in Lean. Its operations are operations of

@@ -21,4 +21,5 @@ The translator itself is not verified, but [tested](https://colluca.github.io/sv
 
 ## License
 
-sv2lean is released under the [Solderpad Hardware License 0.51](LICENSE).
+sv2lean is released under the [Apache License 2.0](LICENSE).
+The IPs in `tests/fixtures/cc_binary_to_gray` and `tests/fixtures/cc_lzc` are from [common_cells](https://github.com/pulp-platform/common_cells), under the [Solderpad Hardware License 0.51](tests/fixtures/cc_binary_to_gray/LICENSE).

@@ -1,6 +1,6 @@
 // Copyright 2026 ETH Zurich and University of Bologna.
-// Solderpad Hardware License, Version 0.51, see LICENSE for details.
-// SPDX-License-Identifier: SHL-0.51
+// Licensed under the Apache License, Version 2.0, see LICENSE for details.
+// SPDX-License-Identifier: Apache-2.0
 
 // A chain of generated logic, and three modules that break the rules for generated logic. Their
 // obligations are proven, and refuted, in `lean/Generate.lean`.

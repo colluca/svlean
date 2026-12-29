@@ -9,7 +9,7 @@ description = "Translate parametric SystemVerilog into Lean programs and proposi
 readme = "README.md"
 # pyslang 12.2.0, the pinned frontend, needs Python 3.11.
 requires-python = ">=3.11"
-license = {text = "SHL-0.51"}
+license = {text = "Apache-2.0"}
 authors = [{name = "ETH Zurich and University of Bologna"}]
 # slang's source-level syntax, never its elaborated AST, is the input of the translation.
 dependencies = ["pyslang==12.2.0", "fastjsonschema>=2.15"]
