@@ -1,8 +1,7 @@
 # Copyright 2026 ETH Zurich and University of Bologna.
 # Solderpad Hardware License, Version 0.51, see LICENSE for details.
 # SPDX-License-Identifier: SHL-0.51
-"""Independent validation of the translation of `cc_binary_to_gray` and `cc_lzc` (plan §12,
-level 2).
+"""Independent validation of the translation of `cc_binary_to_gray` and `cc_lzc`.
 
 The Lean kernel proves facts about the generated programs, not that they mean what the SV
 means. These tests compare the generated programs, evaluated at concrete widths, with
