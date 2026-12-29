@@ -1,8 +1,14 @@
 # Documentation
 
-This site is built by [MkDocs](https://www.mkdocs.org/) from [`mkdocs.yml`](../mkdocs.yml): the pages in
+This site is deployed to <https://colluca.github.io/sv2lean/> by CI, from the `main` branch.
+It is built by [MkDocs](https://www.mkdocs.org/) from [`mkdocs.yml`](../mkdocs.yml): the pages in
 `docs/`, and the reference of the Python package, generated from its docstrings by mkdocstrings
 (which reads the sources without importing them).
+
+```sh
+uv run --extra docs mkdocs serve   # at http://127.0.0.1:8000
+make sv2lean_docs                  # or a static build, to build/sv2lean_docs
+```
 
 - **Links to files outside `docs/`** are written relative to the page, like any link, and go to
   copies of the files in the checkout, which the site carries under `_files/`: a highlighted page

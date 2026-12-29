@@ -3,8 +3,9 @@
 # SPDX-License-Identifier: SHL-0.51
 
 # The tests of sv2lean, on the pinned Lean toolchain and with Verilator for the differential
-# tests, and its documentation. uv installs sv2lean from its lockfile, with Python 3.12
-# (SV2LEAN_PYTHON in sv2lean.mk).
+# tests, and its documentation, which is deployed to https://colluca.github.io/sv2lean/ from the
+# main branch. uv installs sv2lean from its lockfile, with Python 3.12 (SV2LEAN_PYTHON in
+# sv2lean.mk).
 
 name: ci
 
@@ -42,12 +43,12 @@ jobs:
       # The toolchain changes only with lean-toolchain, so an edit of the Lean sources does
       # not save another copy of it.
       - name: Cache the Lean toolchain
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.elan/toolchains
           key: lean-toolchain-${{ hashFiles('lean/lean-toolchain') }}
       - name: Cache the Lean packages
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: lean/.lake
           key: lean-lake-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json', 'lean/**/*.lean') }}
@@ -70,4 +71,25 @@ jobs:
           cache-dependency-glob: uv.lock
       # Strict: a broken link or reference in the docstrings fails the build.
       - name: Build the docs
-        run: make sv2lean_docs
+        run: make sv2lean_docs SV2LEAN_DOCS_LOCAL=0
+      - name: Upload the site
+        if: github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: build/sv2lean_docs
+
+  deploy-docs:
+    name: Deploy the docs
+    needs: docs
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deploy
+        uses: actions/deploy-pages@v5
