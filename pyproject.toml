@@ -1,11 +1,11 @@
 [build-system]
-requires = ["setuptools>=64"]
+requires = ["setuptools>=64", "setuptools-scm>=8.1"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "svlean"
-version = "0.1.0"
-description = "Translate parametric SystemVerilog into Lean programs and propositions to prove, with parameters left free"
+dynamic = ["version"]
+description = "A framework for formalizing and verifying parameterized SystemVerilog hardware in Lean 4"
 readme = "README.md"
 # pyslang 12.2.0, the pinned frontend, needs Python 3.11.
 requires-python = ">=3.11"
@@ -27,11 +27,24 @@ dev = ["svlean[docs,test]"]
 [project.scripts]
 svlean = "svlean.cli:main"
 
-[tool.setuptools.packages.find]
-where = ["src"]
+# The version comes from git tags `vX.Y.Z`. Outside a git repository (e.g. in the Docker image
+# of pulp-formal) the fallback version is used.
+[tool.setuptools_scm]
+fallback_version = "0.0.0"
+
+# The Lean library is installed with the package, in its directory `lean`. Its files are listed, as
+# a local `lean/` also holds what Lake builds and fetches.
+[tool.setuptools]
+packages = ["svlean", "svlean.lean"]
+package-dir = {"svlean" = "src/svlean", "svlean.lean" = "lean"}
+include-package-data = false
 
 [tool.setuptools.package-data]
 svlean = ["objectives.schema.json"]
+"svlean.lean" = [
+    "SVLean/**/*.lean", "SVLeanTests.lean", "SVLeanTests/**/*.lean",
+    "lakefile.toml", "lake-manifest.json", "lean-toolchain",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

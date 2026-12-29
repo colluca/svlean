@@ -12,8 +12,17 @@ from pathlib import Path
 
 from . import __version__
 
+
+def _lean_dir():
+    """Return the directory of the Lean library: in the installed package or, when SVLean runs
+    from its repository, next to `src`."""
+    package = Path(__file__).resolve().parent
+    installed = package / 'lean'
+    return installed if installed.is_dir() else package.parents[1] / 'lean'
+
+
 # SVLean's Lean library, whose SVLean.Core gives the generated programs their meaning.
-LEAN_DIR = Path(__file__).resolve().parents[2] / 'lean'
+LEAN_DIR = _lean_dir()
 # The files of the Lean library that define the semantics, relative to LEAN_DIR.
 _SEMANTICS = ['SVLean/Core.lean']
 

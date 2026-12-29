@@ -1,0 +1,62 @@
+# Copyright 2026 ETH Zurich and University of Bologna.
+# Licensed under the Apache License, Version 2.0, see LICENSE for details.
+# SPDX-License-Identifier: Apache-2.0
+
+# Publishes SVLean on PyPI when a version tag is pushed, such as `v1.2.3`, or `v1.2.3a1` for an
+# alpha. The version comes from the tag. PyPI knows this workflow as a trusted publisher of the
+# project, so there is no token to store.
+
+name: release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build the packages
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: false
+      - name: Build the packages (uv build)
+        run: uv build
+      # The version must be that of the tag, and the installed package must have the Lean library.
+      - name: Check the packages
+        run: |
+          uvx twine check --strict dist/*
+          lean=$(uvx --from "./dist/svlean-${GITHUB_REF_NAME#v}-py3-none-any.whl" svlean lean-path)
+          git -C lean ls-files | (cd "$lean" && xargs ls)
+      - name: Upload the packages
+        uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist/
+
+  publish:
+    name: Publish on PyPI
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    environment:
+      name: pypi
+      url: https://pypi.org/project/svlean/
+    steps:
+      - name: Download the packages
+        uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist/
+      - name: Publish on PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
