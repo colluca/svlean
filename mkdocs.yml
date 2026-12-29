@@ -9,7 +9,7 @@
 #   mkdocs build --strict        # or: make svlean_docs
 
 site_name: SVLean
-site_description: Translate parametric SystemVerilog into Lean programs and propositions to prove
+site_description: A framework for formalizing and verifying parameterized SystemVerilog hardware in Lean 4
 site_url: https://colluca.github.io/svlean/
 repo_url: https://github.com/colluca/svlean
 site_dir: build/docs

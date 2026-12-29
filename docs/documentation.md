@@ -7,7 +7,7 @@ It is built by [MkDocs](https://www.mkdocs.org/) from [`mkdocs.yml`](../mkdocs.y
 
 ```sh
 uv run --extra docs mkdocs serve   # at http://127.0.0.1:8000
-make svlean_docs                  # or a static build, to build/svlean_docs
+make svlean_docs                   # or a static build, to build/svlean_docs
 ```
 
 - **Links to files outside `docs/`** are written relative to the page, like any link, and go to the files on GitHub, on the `main` branch.

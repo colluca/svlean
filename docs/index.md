@@ -1,8 +1,7 @@
 # SVLean
 
-SVLean translates SystemVerilog modules into Lean programs and propositions to prove,
-with their parameters left free: a module becomes a family of programs indexed by its
-parameters, so a proof covers every legal parameter value at once.
+SVLean is an open-source framework for formalizing and verifying parameterized SystemVerilog hardware in Lean 4.
+It keeps the parameters of a design symbolic, so a single proof covers every legal configuration, rather than one elaborated instance.
 
 The following table gives an overview of the contents of this documentation:
 
