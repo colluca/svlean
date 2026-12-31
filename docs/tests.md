@@ -20,7 +20,7 @@ make svlean_test                # installs SVLean and builds its Lean package fi
   both modes and for two values of the [choices](translation.md#procedural-code-and-choices), and
   a past bug of the RTL shows in its translation. On the modules of
   [`tests/sv/generate.sv`](../tests/sv/generate.sv), the obligations of
-  [generated logic](translation.md#generate-blocks) are proven where they hold, and refuted for a
+  generated logic are proven where they hold, and refuted for a
   signal with two drivers, a combinational loop and a driver out of range
   ([`tests/lean/Generate.lean`](../tests/lean/Generate.lean)).
 

@@ -2043,7 +2043,7 @@ class _ProceduralLowering:
     The drivers of a signal in generate blocks are translated in the same way, as if they were
     one block of code that assigns the signal bit by bit: a generate `if` as an `if`, and a
     generate loop as a loop. That is faithful as long as no bit has two drivers, which is an
-    obligation (see [Generate blocks](../translation.md#generate-blocks)).
+    obligation.
     """
 
     def __init__(self, mod, builder, values, runtime_props, names):

@@ -11,7 +11,7 @@ translate (types, selects, drivers, properties).
 |---|---|
 | `#!sv parameter` of type `#!sv int`, `#!sv int unsigned`, `#!sv integer`, `#!sv byte`, `#!sv shortint`, `#!sv longint`, `#!sv bit`, `#!sv logic` (one bit), or an enumeration declared in a package | A field of `Params`, a `BitVec` of the type's width |
 | `#!sv localparam` (header, body or generate block), typed or not | A definition over the parameters |
-| Enumerations declared in a package | A constant for each member that the modules use, see [Packages](translation.md#packages) |
+| Enumerations declared in a package | A constant for each member that the modules use |
 | Functions declared in a package, with input arguments, literal widths, and a body of only `#!sv if` and `#!sv return` in which every path returns; they may call each other, but not recursively | A Lean function, if the modules use it |
 | ANSI ports and variables `#!sv logic`/`#!sv bit`/`#!sv wire` with one packed range | Inputs, outputs and signals of `Op.rangeWidth msb lsb` bits |
 | Variables and ports with two packed ranges, `#!sv logic [N-1:0][W-1:0] x`, read and written whole or by element `#!sv x[i]` | A vector of `N * W` bits, `elemRead` and `elemWrite` |
@@ -19,7 +19,7 @@ translate (types, selects, drivers, properties).
 | Blocking assignment, `#!sv x[i] = e`, `#!sv if`/`#!sv else`, block-local variables | SSA `let`s, `bitWrite`, a `mux` per assigned variable |
 | `#!sv for (int k = start; k >= 0; k--)` with a static `start` | `forDown`, with its count a static expression of the parameters |
 | `#!sv for (int k = 0; k < stop; k++)`, also with an `#!sv int unsigned` variable, with a static `stop` | `forUp`, with its count a static expression of the parameters |
-| `#!sv if`/`#!sv else` generate blocks on the parameters, and generate loops `#!sv for (genvar k = 0; k < stop; k++)` that assign bits or elements of signals declared outside the loop | A `mux` on a definition over the parameters, `forUp`, and `settle` for drivers that read each other, see [Generate blocks](translation.md#generate-blocks) |
+| `#!sv if`/`#!sv else` generate blocks on the parameters, and generate loops `#!sv for (genvar k = 0; k < stop; k++)` that assign bits or elements of signals declared outside the loop | A `mux` on a definition over the parameters, `forUp`, and `settle` for drivers that read each other |
 | Operators `#!sv ~ ! - + * & | ^ == != < <= > >= && || ?:`, powers of two `#!sv 2 ** e`, `#!sv $clog2()`, reductions `#!sv |` and `#!sv &`, `#!sv {}`, `#!sv {n{}}`, selects `#!sv [i]` and `#!sv [m:l]`, casts to a type `#!sv int'()`, `#!sv T'()`, to a static size `#!sv W'()`, `#!sv signed'()`, `#!sv unsigned'()`, literals (sized, unsized, `#!sv '0`, `#!sv '1`) | SVLean.Core operations, with SV sizing |
 | Immediate `#!sv assert`, `#!sv assume`, `#!sv cover` at the top of `#!sv always_comb`, or on parameters only in `#!sv initial` | Properties, evaluated in a step or on the parameters alone |
 | One `#!sv always_ff @(posedge clk [or negedge/posedge rst])`, nonblocking assignments, asynchronous reset first, next state reading registers and inputs only | `next` and `output` programs, standalone only: they have no trace semantics or propositions yet, so pulp-formal's `svlean` backend is combinational |
